@@ -2,7 +2,7 @@
 const faqs = [
   { question: "Bài test lối sống mất bao lâu?", answer: "Khoảng 3 phút với các câu hỏi ngắn về thói quen sinh hoạt." },
   { question: "Tôi có thể đăng tin cho thuê phòng không?", answer: "Có. Khi đăng ký, bạn có thể chọn vai trò chủ trọ và tạo tin đăng theo hướng dẫn." },
-  { question: "Tôi có phải trả phí khi dùng CoRoom không?", answer: "Thông tin về chi phí sẽ được cập nhật khi chính sách sử dụng của nền tảng được hoàn thiện." },
+  { question: "Tôi có phải trả phí khi dùng coroom không?", answer: "Thông tin về chi phí sẽ được cập nhật khi chính sách sử dụng của nền tảng được hoàn thiện." },
   { question: "Làm sao để liên hệ với roommate?", answer: "Sau khi xem gợi ý, bạn có thể gửi yêu cầu kết nối đến người bạn ưng ý. Khi đối phương đồng ý kết nối, hai bạn có thể nhắn tin trực tiếp trên nền tảng." },
 ];
 

@@ -21,7 +21,7 @@ export function FeaturedRoomsSection() {
           </h2>
         </div>
 
-        <Link href="/rooms" className="mb-8 inline-flex items-center gap-2 rounded-full bg-card/85 px-5 py-3 font-semibold transition hover:bg-card">
+        <Link href="/rooms" className="mb-8 inline-flex items-center gap-2 rounded-full bg-card/85 px-5 py-3 font-semibold shadow-sm transition hover:bg-card">
           Xem tất cả <ArrowRight size={16} />
         </Link>
       </div>
