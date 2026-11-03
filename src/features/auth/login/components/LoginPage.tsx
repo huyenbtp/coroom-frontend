@@ -10,7 +10,7 @@ export function LoginPage() {
         <CoroomLogo />
       </header>
 
-      <section className="landing-container flex items-center justify-center min-h-[calc(100vh-6rem)] pb-16 pt-6 lg:pb-20 lg:pt-0">
+      <section className="flex items-center justify-center min-h-[calc(100vh-6rem)] pb-16 pt-6 lg:pb-20 lg:pt-0">
         <LoginForm />
       </section>
     </main>

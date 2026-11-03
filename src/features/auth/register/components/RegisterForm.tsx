@@ -199,7 +199,6 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
                 id="password"
                 name="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
                 placeholder="Nhập mật khẩu"
                 required
                 minLength={8}
@@ -227,7 +226,6 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
                 id="confirmPassword"
                 name="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
-                autoComplete="new-password"
                 placeholder="Nhập lại mật khẩu"
                 required
                 minLength={8}
@@ -309,7 +307,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
 
         <p className="mt-6 text-center text-sm text-accent-foreground">
           Đã có tài khoản?{" "}
-          <Link href="/login" className="font-bold text-primary hover:text-primary-dark">
+          <Link href="/login" className="font-bold text-primary hover:underline">
             Đăng nhập
           </Link>
         </p>
