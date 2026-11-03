@@ -35,6 +35,7 @@
 
   --color-border: var(--border);
   --color-border-soft: var(--border-soft);
+  --color-border-dark: var(--border-dark);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-shadow: var(--shadow);
@@ -106,6 +107,7 @@
 
   --border: #d3dcf2;
   --border-soft: #e3e8f5;
+  --border-dark: #5a6585;
   --input: #f4f7ff;
   --ring: #4f6bed;
   --radius: 1rem;
