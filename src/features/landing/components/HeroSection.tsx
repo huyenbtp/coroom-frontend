@@ -1,3 +1,5 @@
+"use client"
+import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { MapPin, Search } from "lucide-react";
 
 export function HeroSection() {
@@ -51,13 +53,19 @@ export function HeroSection() {
       <div className="relative mx-auto min-h-[420px] w-full">
         <div className="hero-art absolute inset-0 left-8 rounded-[40px]" />
         <div className="shadow absolute right-2 sm:right-7 top-9 w-[min(282px,90%)] rounded-3xl bg-card p-4">
-          <div className="h-26 rounded-2xl bg-secondary" />
+          <ImageWithFallback
+            src={"/minh-hoa-hero-art.jpg"}
+            alt={"Cho thuê phòng trọ"}
+            className="w-full h-48 rounded-md object-cover"
+          />
+          {/* 
           <div className="mt-4 flex flex-wrap gap-2.5 text-sm font-medium">
             <span className="rounded-full bg-success px-3.5 py-1.5">Phòng trọ</span>
             <span className="rounded-full bg-success px-3.5 py-1.5">Ký túc xá</span>
             <span className="rounded-full bg-success px-3.5 py-1.5">Nhà nguyên căn</span>
             <span className="rounded-full bg-success px-3.5 py-1.5">Căn hộ</span>
           </div>
+          */}
         </div>
 
         <div className="shadow absolute bottom-5 sm:bottom-8 left-0 w-[min(340px,90%)] rounded-3xl bg-card p-5">

@@ -26,8 +26,8 @@ const footerGroups = [
 
 export function SiteFooter() {
   return (
-    <footer className="landing-container pb-8 pt-2">
-      <div className="grid gap-8 border-t pt-9 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+    <footer className="border-t pb-8 pt-2">
+      <div className="landing-container grid gap-8 pt-9 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="mb-2 block text-2xl font-extrabold">coroom</Link>
           <p className="max-w-[280px] text-[15px] text-accent-foreground">

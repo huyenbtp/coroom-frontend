@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { SyntheticEvent, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "../../AuthContext";
 
 export function LoginForm() {
+  const { setUser } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,12 +26,19 @@ export function LoginForm() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async () => {
-    if (!email.trim() || !password.trim()) return;
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setLoading(true);
 
     try {
-      router.push(`/dashboard`);
+      setUser({
+        id: "response.user.id",
+        fullName: "response.user.fullName",
+        email: "response.user.email",
+        avatarUrl: "response.user.avatarUrl",
+        role: "SEEKER",
+      });
+      router.push(`/home`);
     } catch (error: any) {
       //toast.error("Login failed:", error);
     } finally {
@@ -50,7 +59,7 @@ export function LoginForm() {
       </CardHeader>
 
       <CardContent className="mt-6 p-0">
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="email" className="text-sm font-semibold">
               Email
@@ -116,8 +125,7 @@ export function LoginForm() {
 
           <Button
             type="submit"
-            disabled={loading || !email.trim() || !password.trim()}
-            onClick={handleSubmit}
+            disabled={loading}
             className="h-14 w-full text-base font-bold"
           >
             Đăng nhập

@@ -9,6 +9,7 @@ const rooms = [
   { id: 2, title: "Phòng tiện nghi cho sinh viên", location: "Thủ Đức, TP.HCM", area: 22, price: "2,800,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
   { id: 3, title: "Studio riêng tư, nhiều ánh sáng", location: "Phú Nhuận, TP.HCM", area: 30, price: "4,500,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
   { id: 4, title: "Phòng chia sẻ không gian sinh hoạt", location: "Gò Vấp, TP.HCM", area: 20, price: "2,400,000đ", availability: "Còn chỗ", image: "https://picsum.photos/200/300" },
+  { id: 5, title: "Phòng trọ có gác sạch sẽ", location: "Thủ Đức, TP.HCM", area: 20, price: "2,400,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
 ];
 
 export function FeaturedRoomsSection() {
@@ -26,7 +27,7 @@ export function FeaturedRoomsSection() {
         </Link>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
         {rooms.map((room) => (
           <article key={room.id} className="overflow-hidden rounded-3xl bg-card shadow-[0_12px_30px_rgba(60,80,140,0.10)] transition hover:-translate-y-1 hover:shadow-lg">
             <Link href={`/rooms/${room.id}`} aria-label={`Xem ${room.title}`}>
@@ -35,14 +36,14 @@ export function FeaturedRoomsSection() {
                 alt={room.title}
                 className="w-full h-52 object-cover"
               />
-              <div className="p-5">
-                <h3 className="line-clamp-2 min-h-12 font-bold">{room.title}</h3>
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+              <div className="p-4">
+                <h3 className="line-clamp-2 min-h-12 font-semibold">{room.title}</h3>
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <MapPin size={14} /> {room.location}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <strong>{room.price}<span className="text-xs font-medium text-muted-foreground">/tháng</span></strong>
-                  <span className="rounded-full bg-success px-3 py-1 text-xs font-bold text-success-foreground">{room.area} m²</span>
+                  <strong className="text-sm">{room.price}<span className="text-xs font-medium text-muted-foreground">/tháng</span></strong>
+                  <span className="rounded-full bg-success px-2 py-1 text-xs font-bold text-success-foreground">{room.area} m²</span>
                 </div>
               </div>
             </Link>
