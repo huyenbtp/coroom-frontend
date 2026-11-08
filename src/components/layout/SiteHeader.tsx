@@ -1,19 +1,22 @@
-import { useAuth } from "@/features/auth/AuthContext";
 import { Menu } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "../ui/button";
 import { CoroomLogo } from "@/components/shared/CoroomLogo";
 import { UserDropdown } from "@/components/shared/UserDropdown";
+import { useAuthStore } from "@/stores/auth.store";
+import { cn } from "cn";
 
 const navItems = [
-  { label: "Trang chủ", href: "/home" },
+  //{ label: "Trang chủ", href: "/home" },
   { label: "Tìm phòng", href: "/rooms" },
   { label: "Tìm roommate", href: "/roommates" },
   { label: "Đăng tin cho thuê", href: "/login" },
 ];
 
 export function SiteHeader() {
-  const { user, isLoading } = useAuth();
+  const { user, isAuthenticated } = useAuthStore();
+  const pathname = usePathname();
 
   return (
     <div className="landing-container flex items-center justify-between gap-4 py-3">
@@ -28,15 +31,38 @@ export function SiteHeader() {
       </div>
 
       <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold md:text-base">
-        {navItems.map((item) => (
-          <Link key={item.href} href={item.href} className="transition-opacity hover:opacity-70">
-            {item.label}
+        {isAuthenticated && (
+          <Link
+            href={"/home"}
+            className={cn(
+              "transition-opacity hover:opacity-70",
+              pathname === "/home" ? "text-primary" : "text-foreground"
+            )}
+          >
+            Trang chủ
           </Link>
-        ))}
+        )}
+
+        {navItems.map((item) => {
+          const isActive = item.href === pathname;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "transition-opacity hover:opacity-70",
+                isActive ? "text-primary" : "text-foreground"
+              )}
+            >
+              {item.label}
+            </Link>
+          )
+        })}
       </nav>
 
       <>
-        {isLoading ? null : user ? (
+        {user ? (
           <UserDropdown />
         ) : (
           <div className="hidden sm:flex items-center gap-2.5">

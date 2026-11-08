@@ -14,38 +14,44 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "../../AuthContext";
+import { useLogin } from "../../hooks/useLogin";
+import { useForm } from "react-hook-form";
+import { LoginInput, loginSchema } from "../../schemas/login.schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ApiError } from "@/lib/api/api-error";
 
 export function LoginForm() {
-  const { setUser } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
+  const { mutate, isPending } = useLogin();
 
-    try {
-      setUser({
-        id: "response.user.id",
-        fullName: "response.user.fullName",
-        email: "response.user.email",
-        avatarUrl: "response.user.avatarUrl",
-        role: "SEEKER",
-      });
-      router.push(`/home`);
-    } catch (error: any) {
-      //toast.error("Login failed:", error);
-    } finally {
-      setLoading(false);
-      setNotice("Giao diện đã sẵn sàng. Bạn có thể kết nối form này với Auth Service.");
-    }
-  }
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: ""
+    },
+  });
+
+  const onSubmit = (values: LoginInput) => {
+    mutate(values, {
+      onSuccess: () => {
+        router.push(`/home`);
+      },
+      onError: (error) => {
+        const message =
+          error instanceof ApiError ? error.message : "Đăng nhập thất bại";
+        setError("root", { message });
+      },
+    });
+  };
 
   return (
     <Card className="w-full max-w-[600px] rounded-3xl px-7 py-8 sm:px-10 sm:py-10 shadow ring-0">
@@ -59,22 +65,23 @@ export function LoginForm() {
       </CardHeader>
 
       <CardContent className="mt-6 p-0">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           <div className="space-y-2">
             <Label htmlFor="email" className="text-sm font-semibold">
               Email
             </Label>
             <Input
               id="email"
-              name="email"
               type="email"
               autoComplete="email"
               placeholder="ban@email.com"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value) }}
-              disabled={loading}
-              required
+              aria-invalid={!!errors.email}
+              disabled={isPending}
+              {...register("email")}
             />
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email.message}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -84,14 +91,12 @@ export function LoginForm() {
             <div className="relative">
               <Input
                 id="password"
-                name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 placeholder="Nhập mật khẩu"
-                required
-                value={password}
-                onChange={(e) => { setPassword(e.target.value) }}
-                disabled={loading}
+                aria-invalid={!!errors.password}
+                disabled={isPending}
+                {...register("password")}
               />
               <button
                 type="button"
@@ -103,6 +108,9 @@ export function LoginForm() {
                 {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
               </button>
             </div>
+            {errors.password && (
+              <p className="text-sm text-destructive">{errors.password.message}</p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -123,12 +131,18 @@ export function LoginForm() {
             </Link>
           </div>
 
+          {errors.root && (
+            <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {errors.root.message}
+            </div>
+          )}
+
           <Button
             type="submit"
-            disabled={loading}
+            disabled={isPending}
             className="h-14 w-full text-base font-bold"
           >
-            Đăng nhập
+            {isPending ? "Đang đăng nhập..." : "Đăng nhập"}
           </Button>
         </form>
 
@@ -141,18 +155,12 @@ export function LoginForm() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => setNotice("Đăng nhập Google chưa được tích hợp.")}
           className="h-14 w-full text-base font-semibold"
+          disabled={isPending}
         >
           <GoogleMark />
           Tiếp tục với Google
         </Button>
-
-        {notice ? (
-          <p role="status" className="mt-4 rounded-xl bg-secondary/60 px-3 py-2 text-center text-xs text-secondary-foreground">
-            {notice}
-          </p>
-        ) : null}
 
         <p className="mt-6 text-center text-sm text-accent-foreground">
           Chưa có tài khoản?{" "}

@@ -14,29 +14,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/features/auth/AuthContext";
+import { useAuthStore } from "@/stores/auth.store";
+import { useLogout } from "@/features/auth/hooks/useLogout";
 
 export function UserDropdown() {
-  const { user, logout } = useAuth();
+  const { user } = useAuthStore();
   const router = useRouter();
+  const { mutate: logout, isPending } = useLogout();
 
   if (!user) return null;
 
-  const initials = user.fullName
-    .split(" ")
-    .slice(-2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
+  const initials = user.fullName[0].toUpperCase();
 
   const handleLogout = async () => {
     logout();
-    router.push("/");
+    router.replace("/login");
   };
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="bg-card p-1 flex items-center gap-1 rounded-full">
+      <DropdownMenuTrigger className="bg-card p-1 flex items-center gap-2 border  rounded-full hover:bg-muted">
         <Avatar className="size-8">
           <AvatarImage src={user.avatarUrl || undefined} />
           <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
@@ -71,6 +68,7 @@ export function UserDropdown() {
         <DropdownMenuItem
           onClick={handleLogout}
           className="text-destructive focus:text-destructive"
+          disabled={isPending}
         >
           <LogOut className="mr-2 size-4" />
           Đăng xuất
