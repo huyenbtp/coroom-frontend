@@ -1,6 +1,6 @@
 "use client";
 
-import { LoginForm } from "@/features/auth/login/components/LoginForm";
+import { LoginForm } from "@/features/auth/components/login/LoginForm";
 import { CoroomLogo } from "@/components/shared/CoroomLogo";
 
 export function LoginPage() {

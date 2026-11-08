@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LoginPage } from "@/features/auth/login/components/LoginPage";
+import { LoginPage } from "@/features/auth/components/login/LoginPage";
 
 export const metadata: Metadata = {
   title: "Đăng nhập coroom",

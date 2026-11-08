@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OtpVerificationPage } from "@/features/auth/verify-otp/components/OtpVerificationPage";
+import { OtpVerificationPage } from "@/features/auth/components/verify-otp/OtpVerificationPage";
 
 export const metadata: Metadata = {
   title: "Xác thực OTP",

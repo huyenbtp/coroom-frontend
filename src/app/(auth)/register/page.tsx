@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RegisterPage } from "@/features/auth/register/components/RegisterPage";
+import { RegisterPage } from "@/features/auth/components/register/RegisterPage";
 
 export const metadata: Metadata = {
   title: "Đăng ký tài khoản coroom",

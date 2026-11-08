@@ -1,6 +1,6 @@
 "use client";
 
-import { RegisterForm } from "@/features/auth/register/components/RegisterForm";
+import { RegisterForm } from "@/features/auth/components/register/RegisterForm";
 import { CoroomLogo } from "@/components/shared/CoroomLogo";
 import { useRouter } from "next/navigation";
 

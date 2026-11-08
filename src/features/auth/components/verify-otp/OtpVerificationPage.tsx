@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { OtpVerificationForm } from "@/features/auth/verify-otp/components/OtpVerificationForm";
+import { OtpVerificationForm } from "@/features/auth/components/verify-otp/OtpVerificationForm";
 import { CoroomLogo } from "@/components/shared/CoroomLogo";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
