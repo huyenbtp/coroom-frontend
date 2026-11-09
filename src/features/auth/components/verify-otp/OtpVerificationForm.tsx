@@ -15,18 +15,23 @@ import { Input } from "@/components/ui/input";
 
 interface OtpVerificationFormProps {
   contact?: string;
-  onVerify?: (otp: string) => void;
-  onResend?: () => void;
+  onVerify: (contact: string, otp: string) => void;
+  onResend: () => void;
+  error: string;
+  setError: (value: string) => void;
+  isPending: boolean;
 }
 
 export function OtpVerificationForm({
   contact = "email / số điện thoại",
   onVerify,
   onResend,
+  error,
+  setError,
+  isPending
 }: OtpVerificationFormProps) {
   const [otp, setOtp] = useState("");
   const [timeLeft, setTimeLeft] = useState(59);
-  const [error, setError] = useState("");
 
   // Countdown 1 phút
   useEffect(() => {
@@ -53,6 +58,20 @@ export function OtpVerificationForm({
 
     setOtp(numericValue);
     setError("");
+  };
+
+  const handleSubmit = () => {
+    if (otp.length !== 6) {
+      setError("Vui lòng nhập đầy đủ mã xác minh.");
+      return;
+    }
+
+    if (timeLeft === 0) {
+      setError("Mã xác minh đã hết hạn.");
+      return;
+    }
+
+    onVerify(contact, otp)
   };
 
   const handleResend = () => {
@@ -83,24 +102,7 @@ export function OtpVerificationForm({
       </CardHeader>
 
       <CardContent className="mt-0 p-0">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-
-            if (otp.length !== 6) {
-              setError("Vui lòng nhập đầy đủ mã xác minh.");
-              return;
-            }
-
-            if (timeLeft === 0) {
-              setError("Mã xác minh đã hết hạn.");
-              return;
-            }
-
-            onVerify?.(otp);
-          }}
-          className="w-full space-y-5"
-        >
+        <div className="w-full space-y-5">
 
           {/* OTP Input */}
           <Input
@@ -112,6 +114,7 @@ export function OtpVerificationForm({
             maxLength={6}
             aria-label="Mã xác minh gồm 6 chữ số"
             className="h-16 md:h-18 text-center text-2xl md:text-3xl font-bold text-primary placeholder:text-[#B6C4E8] tracking-[0.15em] placeholder:tracking-[0.15em] focus-visible:bg-card"
+            disabled={isPending}
           />
 
           {/* Countdown & Resend */}
@@ -134,7 +137,7 @@ export function OtpVerificationForm({
             <button
               type="button"
               onClick={handleResend}
-              disabled={timeLeft > 0}
+              disabled={timeLeft > 0 || isPending}
               className="font-semibold text-primary transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-40"
             >
               Gửi lại
@@ -149,13 +152,15 @@ export function OtpVerificationForm({
           {/* Submit */}
           <Button
             type="submit"
-            disabled={otp.length !== 6 || timeLeft === 0}
+            disabled={otp.length !== 6 || timeLeft === 0 || isPending}
             className="h-14 w-full text-base font-bold"
+            onClick={() => handleSubmit()}
           >
             Xác minh
           </Button>
 
           {/* Back to edit */}
+          {/*
           <p className="mt-1 text-center text-sm text-accent-foreground">
             Nhập sai thông tin?{" "}
             <a
@@ -165,7 +170,8 @@ export function OtpVerificationForm({
               Quay lại chỉnh sửa
             </a>
           </p>
-        </form>
+          */}
+        </div>
       </CardContent>
     </Card>
   );

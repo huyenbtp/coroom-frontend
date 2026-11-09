@@ -11,4 +11,4 @@ export const loginSchema = z.object({
     .min(6, "Mật khẩu tối thiểu 6 ký tự"),
 });
 
-export type LoginInput = z.infer<typeof loginSchema>;
+export type LoginPayload = z.infer<typeof loginSchema>;

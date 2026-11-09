@@ -4,7 +4,13 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/features/auth/hooks/useSession";
 
-const PUBLIC_PATHS = ["/login", "/register", "/forgot-password"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/verify-otp",
+  "/rooms",
+];
 
 export function AuthSync() {
   const { isError, isLoading } = useSession();
@@ -13,7 +19,10 @@ export function AuthSync() {
 
   useEffect(() => {
     // If we are on a public page, do nothing
-    if (PUBLIC_PATHS.some(path => pathname.startsWith(path)) || pathname === "/") {
+    if (
+      PUBLIC_PATHS.some(path => pathname.startsWith(path))
+      || pathname === "/"
+    ) {
       return;
     }
 

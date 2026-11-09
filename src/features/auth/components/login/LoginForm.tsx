@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { SyntheticEvent, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,44 +13,28 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useLogin } from "../../hooks/useLogin";
-import { useForm } from "react-hook-form";
-import { LoginInput, loginSchema } from "../../schemas/login.schema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ApiError } from "@/lib/api/api-error";
+import { UseFormReturn } from "react-hook-form";
+import { LoginPayload } from "../../schemas/login.schema";
 
-export function LoginForm() {
-  const router = useRouter();
+interface LoginFormProps {
+  form: UseFormReturn<LoginPayload>;
+  onSubmit: (values: LoginPayload) => void;
+  isPending: boolean;
+}
+
+export function LoginForm({
+  form,
+  onSubmit,
+  isPending,
+}: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-
-  const { mutate, isPending } = useLogin();
 
   const {
     register,
     handleSubmit,
-    setError,
     formState: { errors },
-  } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: ""
-    },
-  });
-
-  const onSubmit = (values: LoginInput) => {
-    mutate(values, {
-      onSuccess: () => {
-        router.push(`/home`);
-      },
-      onError: (error) => {
-        const message =
-          error instanceof ApiError ? error.message : "Đăng nhập thất bại";
-        setError("root", { message });
-      },
-    });
-  };
+  } = form;
 
   return (
     <Card className="w-full max-w-[600px] rounded-3xl px-7 py-8 sm:px-10 sm:py-10 shadow ring-0">

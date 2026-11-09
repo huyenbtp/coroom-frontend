@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type SyntheticEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,17 +15,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { UseFormReturn } from "react-hook-form";
+import { RegisterInput } from "../../schemas/register.schema";
 
 type UserRole = "SEEKER" | "LANDLORD";
 
 interface RegisterFormProps {
-  onSubmit?: (data: {
-    role: UserRole;
-    fullName: string;
-    email: string;
-    phone: string;
-    password: string;
-  }) => void;
+  form: UseFormReturn<RegisterInput>;
+  onSubmit: (values: RegisterInput) => void;
+  isPending: boolean;
 }
 
 const roles = [
@@ -43,42 +41,25 @@ const roles = [
   },
 ];
 
-export function RegisterForm({ onSubmit }: RegisterFormProps) {
-  const [role, setRole] = useState<UserRole>("SEEKER");
+export function RegisterForm({
+  form,
+  onSubmit,
+  isPending,
+}: RegisterFormProps) {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    getValues,
+    setValue,
+  } = form;
 
-    if (!acceptedTerms) {
-      setError("Vui lòng đồng ý với điều khoản sử dụng.");
-      return;
-    }
-
-    const formData = new FormData(e.currentTarget);
-
-    const password = formData.get("password") as string;
-    const confirmPassword = formData.get("confirmPassword") as string;
-
-    if (password !== confirmPassword) {
-      setError("Mật khẩu xác nhận không khớp.");
-      return;
-    }
-
-    setLoading(true);
-    onSubmit?.({
-      role,
-      fullName: formData.get("fullName") as string,
-      email: formData.get("email") as string,
-      phone: formData.get("phone") as string,
-      password,
-    });
-  };
+  const role = getValues("role");
 
   return (
     <Card className="w-full max-w-[600px] rounded-3xl px-7 py-8 sm:px-10 sm:py-10 shadow ring-0">
@@ -94,7 +75,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
       </CardHeader>
 
       <CardContent className="mt-0 p-0">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           <div className="space-y-2">
             <Label htmlFor="role" className="text-sm sm:text-base text-accent-foreground font-normal">
               Bạn tham gia coroom với vai trò nào?
@@ -105,14 +86,16 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
                 <button
                   key={item.value}
                   type="button"
-                  onClick={() => setRole(item.value)}
-                  disabled={loading}
+                  onClick={() => setValue("role", item.value, { shouldValidate: true })}
+                  disabled={isPending}
+                  aria-invalid={!!errors.role}
                   aria-pressed={role === item.value}
                   className={`relative rounded-lg border p-4 text-left transition-all
-                ${role === item.value
+                    ${role === item.value
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border bg-background hover:border-primary/50"
-                    }`}
+                    }`
+                  }
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-foreground">
@@ -121,7 +104,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
 
                     <span
                       className={`flex size-[18px] items-center justify-center rounded-full border-2
-                    ${role === item.value
+                        ${role === item.value
                           ? "border-primary"
                           : "border-muted-foreground/40"
                         }`}
@@ -150,12 +133,15 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             <Label htmlFor="fullName" className="text-sm font-semibold">Họ và tên</Label>
             <Input
               id="fullName"
-              name="fullName"
               placeholder="Nguyễn Văn A"
               autoComplete="name"
-              required
-              disabled={loading}
+              aria-invalid={!!errors.fullName}
+              disabled={isPending}
+              {...register("fullName")}
             />
+            {errors.fullName && (
+              <p className="text-sm text-destructive">{errors.fullName.message}</p>
+            )}
           </div>
 
           {/* Email */}
@@ -165,13 +151,16 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             </Label>
             <Input
               id="email"
-              name="email"
               type="email"
               autoComplete="email"
               placeholder="example@email.com"
-              disabled={loading}
-              required
+              aria-invalid={!!errors.email}
+              disabled={isPending}
+              {...register("email")}
             />
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email.message}</p>
+            )}
           </div>
 
           {/* Phone */}
@@ -179,14 +168,17 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             <Label htmlFor="phone">Số điện thoại</Label>
             <Input
               id="phone"
-              name="phone"
               type="tel"
               placeholder="09xxxxxxxx"
               autoComplete="tel"
               pattern="[0-9]{10}"
-              required
-              disabled={loading}
+              aria-invalid={!!errors.phone}
+              disabled={isPending}
+              {...register("phone")}
             />
+            {errors.phone && (
+              <p className="text-sm text-destructive">{errors.phone.message}</p>
+            )}
           </div>
 
           {/* Password */}
@@ -197,12 +189,11 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             <div className="relative">
               <Input
                 id="password"
-                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Nhập mật khẩu"
-                required
-                minLength={8}
-                disabled={loading}
+                aria-invalid={!!errors.password}
+                disabled={isPending}
+                {...register("password")}
               />
               <button
                 type="button"
@@ -214,6 +205,9 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
                 {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
               </button>
             </div>
+            {errors.password && (
+              <p className="text-sm text-destructive">{errors.password.message}</p>
+            )}
           </div>
 
           {/* Confirm password */}
@@ -224,12 +218,10 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             <div className="relative">
               <Input
                 id="confirmPassword"
-                name="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Nhập lại mật khẩu"
-                required
-                minLength={8}
-                disabled={loading}
+                disabled={isPending}
+                {...register("confirmPassword")}
               />
               <button
                 type="button"
@@ -251,7 +243,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
               onCheckedChange={(checked) =>
                 setAcceptedTerms(checked === true)
               }
-              disabled={loading}
+              disabled={isPending}
             />
 
             <Label
@@ -276,13 +268,15 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             </Label>
           </div>
 
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
+          {errors.root && (
+            <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {errors.root.message}
+            </div>
           )}
 
           <Button
             type="submit"
-            disabled={loading}
+            disabled={isPending || !acceptedTerms}
             className="h-14 w-full text-base font-bold"
           >
             Tạo tài khoản
@@ -298,8 +292,8 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => setError("Đăng nhập Google chưa được tích hợp.")}
           className="h-14 w-full text-base font-semibold"
+          disabled={isPending}
         >
           <GoogleMark />
           Tiếp tục với Google
