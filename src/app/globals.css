@@ -48,6 +48,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
 
+  --color-success1: var(--success1);
+  --color-success1-foreground: var(--success1-foreground);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -105,13 +108,16 @@
   --destructive: #E5484D;
   --destructive-foreground: #FFFFFF;
 
+  --success1: #10b981;
+  --success1-foreground: #ffffff;
+
   --border: #d3dcf2;
   --border-soft: #e3e8f5;
   --border-dark: #5a6585;
   --input: #f4f7ff;
   --ring: #4f6bed;
   --radius: 1rem;
-  --shadow: 0 14px 34px rgb(60 80 140 / 14%);
+  --shadow: 0 12px 30px rgb(60 80 140 / 10%);
 
   --landing-gradient: linear-gradient(180deg, #e6eeff 0%, #efeaff 30%, #e8f6f2 65%, #f4f8ff 100%);
 

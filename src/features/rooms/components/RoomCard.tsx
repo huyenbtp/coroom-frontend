@@ -1,0 +1,123 @@
+import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
+import { UserAvatar } from "@/components/shared/UserAvatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Room } from "@/features/rooms/rooms.types";
+import { cn } from "cn";
+import dayjs from "dayjs";
+import { Heart, MapPin } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+interface RoomCardProps {
+  data: Room;
+  size?: "sm" | "lg";
+}
+
+export function RoomCard({
+  data,
+  size = "sm"
+}: RoomCardProps) {
+  const router = useRouter();
+
+  const handleSave = () => {
+    //TODO: logic lưu phòng
+  }
+
+  if (size === "sm") return (
+    <Card
+      onClick={() => router.push(`/rooms/${data.id}`)}
+      className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md rounded-md p-0"
+    >
+      <CardContent className="p-0">
+        <ImageWithFallback
+          src={data.cover}
+          alt={data.title}
+          className="h-52 object-cover w-full"
+        />
+        <div className="p-4 text-xs">
+          <h3 className="line-clamp-2 text-base font-semibold min-h-12">
+            {data.title}
+          </h3>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <strong className="text-success1 text-sm">
+              {data.price.toLocaleString()}đ
+              <span className="font-medium text-muted-foreground text-xs">
+                /tháng
+              </span>
+            </strong>
+            <span className="text-border">|</span>
+            <span className="font-bold">
+              {data.area} m²
+            </span>
+          </div>
+          <p className="mt-2 flex items-center gap-1.5 text-muted-foreground">
+            <MapPin size={14} /> {data.district}, {data.city}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <Card
+      onClick={() => router.push(`/rooms/${data.id}`)}
+      className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md 
+        rounded-md py-0 sm:py-4"
+    >
+      <CardContent className="px-0 sm:px-4 sm:flex">
+        <ImageWithFallback
+          src={data.cover}
+          alt={data.title}
+          className="h-52 object-cover w-full sm:w-60 sm:rounded-md"
+        />
+        <div className="p-4 flex-1 text-xs sm:px-4 sm:py-3 sm:text-sm sm:flex sm:flex-col">
+          <h3 className="line-clamp-2 text-base font-semibold">
+            {data.title}
+          </h3>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <strong className="text-success1 text-sm sm:text-base">
+              {data.price.toLocaleString()}đ
+              <span className="font-medium text-muted-foreground text-xs sm:text-sm">
+                /tháng
+              </span>
+            </strong>
+            <span className="text-border">|</span>
+            <span className="font-bold">
+              {data.area} m²
+            </span>
+          </div>
+          <p className="mt-2 mb-4 flex items-center gap-1.5 text-muted-foreground">
+            <MapPin size={14} /> {data.district}, {data.city}
+          </p>
+
+          <div className="mt-auto flex flex-wrap gap-2 items-center justify-between">
+            <div className="flex items-center gap-2">
+              <UserAvatar
+                imageUrl={data.landlordAvatarUrl}
+                fallback={data.landlordName[0].toUpperCase()}
+              />
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold">
+                  {data.landlordName}
+                </span>
+                <span className="text-muted-foreground">
+                  {dayjs(data.createdAt).format("HH:mm, DD/MM/YYYY")}
+                </span>
+              </div>
+            </div>
+
+            <Button variant="outline" onClick={handleSave}>
+              <Heart
+                className={cn(
+                  "size-5",
+                  data.saved && "fill-destructive text-destructive"
+                )}
+              />
+              Lưu
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

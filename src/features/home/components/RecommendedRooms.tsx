@@ -1,0 +1,35 @@
+"use client"
+
+import { ArrowRight } from "lucide-react";
+import { Room } from "../../rooms/rooms.types";
+import { Button } from "@/components/ui/button";
+import { RoomsList } from "../../rooms/components/RoomsList";
+
+const rooms: Room[] = [
+  { id: "1", title: "Phòng sáng, thoáng gần trung tâm", district: "Bình Thạnh", city: "TP.HCM", area: 25, price: 3500000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Phương", landlordAvatarUrl: "https://picsum.photos/100", saved: false, },
+  { id: "2", title: "Phòng tiện nghi cho sinh viên", district: "Thủ Đức", city: "TP.HCM", area: 22, price: 2800000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Lan", saved: true, },
+  { id: "3", title: "Studio riêng tư, nhiều ánh sáng", district: "Phú Nhuận", city: "TP.HCM", area: 30, price: 4500000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Hùng", saved: false, },
+  { id: "4", title: "Phòng chia sẻ không gian sinh hoạt", district: "Gò Vấp", city: "TP.HCM", area: 20, price: 2400000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Mai", saved: false, },
+  { id: "5", title: "Phòng trọ có gác sạch sẽ", district: "Thủ Đức", city: "TP.HCM", area: 20, price: 2400000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Thanh", saved: false, },
+];
+
+export function RecommendedRoomsSection() {
+  return (
+    <section className="flex flex-col py-12 sm:py-14">
+      <div className="mb-8">
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Phòng đề xuất cho bạn
+        </h2>
+      </div>
+
+      <RoomsList data={rooms} type="grid" />
+
+      <Button
+        variant="outline"
+        className="py-5 px-24 self-center rounded-xl font-bold"
+      >
+        Xem thêm <ArrowRight size={16} />
+      </Button>
+    </section>
+  );
+}
