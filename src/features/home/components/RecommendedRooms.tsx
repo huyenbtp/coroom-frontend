@@ -15,7 +15,7 @@ const rooms: Room[] = [
 
 export function RecommendedRoomsSection() {
   return (
-    <section className="flex flex-col py-12 sm:py-14">
+    <section className="flex flex-col pt-12 sm:pt-14">
       <div className="mb-8">
         <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Phòng đề xuất cho bạn

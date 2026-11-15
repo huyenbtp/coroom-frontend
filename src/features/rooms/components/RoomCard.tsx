@@ -10,12 +10,12 @@ import { useRouter } from "next/navigation";
 
 interface RoomCardProps {
   data: Room;
-  size?: "sm" | "lg";
+  size?: "sm" | "md" | "lg";
 }
 
 export function RoomCard({
   data,
-  size = "sm"
+  size = "md"
 }: RoomCardProps) {
   const router = useRouter();
 
@@ -26,9 +26,53 @@ export function RoomCard({
   if (size === "sm") return (
     <Card
       onClick={() => router.push(`/rooms/${data.id}`)}
+      className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md rounded-md"
+    >
+      <CardContent className="flex gap-2 sm:gap-4">
+        <ImageWithFallback
+          src={data.cover}
+          alt={data.title}
+          className="h-25 w-25 object-cover rounded-md"
+        />
+
+        <div className="flex-1 text-xs sm:text-sm">
+          <h3 className="line-clamp-2 text-base font-semibold min-h-12">
+            {data.title}
+          </h3>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <strong className="text-success1 text-sm sm:text-base">
+              {data.price.toLocaleString()}đ
+              <span className="font-medium text-muted-foreground text-xs sm:text-sm">
+                /tháng
+              </span>
+            </strong>
+          </div>
+          <p className="mt-2 flex items-center gap-1.5 text-muted-foreground">
+            <MapPin size={14} /> {data.district}, {data.city}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+
+  if (size === "md") return (
+    <Card
+      onClick={() => router.push(`/rooms/${data.id}`)}
       className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md rounded-md p-0"
     >
-      <CardContent className="p-0">
+      <CardContent className="relative p-0">
+        <Button
+          variant="ghost"
+          onClick={handleSave}
+          className="absolute top-2 right-2 rounded-full h-10 w-10"
+        >
+          <Heart
+            className={cn(
+              "size-7 fill-foreground/80 stroke-background",
+              data.saved && "fill-destructive text-destructive"
+            )}
+          />
+        </Button>
         <ImageWithFallback
           src={data.cover}
           alt={data.title}
@@ -93,8 +137,9 @@ export function RoomCard({
           <div className="mt-auto flex flex-wrap gap-2 items-center justify-between">
             <div className="flex items-center gap-2">
               <UserAvatar
-                imageUrl={data.landlordAvatarUrl}
+                src={data.landlordAvatarUrl}
                 fallback={data.landlordName[0].toUpperCase()}
+                classname="size-8 sm:size-10"
               />
               <div className="flex flex-col">
                 <span className="text-sm font-semibold">

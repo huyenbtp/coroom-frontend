@@ -3,18 +3,19 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface Props {
-  imageUrl?: string;
+  src?: string;
   fallback: string;
   onClick?: () => void;
+  classname?: string;
 }
 
-export function UserAvatar({ imageUrl, fallback, onClick }: Props) {
+export function UserAvatar({ src, fallback, onClick, classname = "" }: Props) {
   return (
     <Avatar
-      className="size-8 sm:size-10"
+      className={classname}
       onClick={() => { if (onClick) onClick() }}
     >
-      <AvatarImage src={imageUrl || undefined} />
+      <AvatarImage src={src || undefined} />
       <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
         {fallback}
       </AvatarFallback>

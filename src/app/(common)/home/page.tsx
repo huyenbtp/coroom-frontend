@@ -4,20 +4,23 @@ import { useAuthStore } from "@/stores/auth.store";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { RecommendedRoomsSection } from "@/features/home/components/RecommendedRooms";
+import { RecentSavedRoomsSection } from "@/features/home/components/RecentSavedRooms";
+import { SuggestedRoommatesSection } from "@/features/home/components/SuggestedRoommates";
 
 export default function HomePage() {
   const { user } = useAuthStore();
 
+  const fullName = "Huyền";
   const profileCompleted = 0.6;
 
-  if (!user) return null;
+  //if (!user) return null;
   return (
     <>
       <div className="landing-container">
         <div className="flex flex-col md:flex-row gap-8 justify-between pt-12 sm:pt-14">
           <div className="">
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Xin chào, <span className="text-primary">{user.fullName}!</span>
+              Xin chào, <span className="text-primary">{fullName}!</span>
             </h2>
             <p className="mt-2 text-base text-accent-foreground sm:text-lg">
               Tiếp tục tìm phòng và roommate hợp lối sống với bạn.
@@ -44,7 +47,11 @@ export default function HomePage() {
           </div>
         </div>
 
+        <SuggestedRoommatesSection />
+
         <RecommendedRoomsSection />
+
+        <RecentSavedRoomsSection />
       </div>
 
       <SiteFooter />
