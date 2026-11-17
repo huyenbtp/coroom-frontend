@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { Menu, MessageCircleText } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "../ui/button";
@@ -20,15 +20,7 @@ export function SiteHeader() {
 
   return (
     <div className="landing-container flex items-center justify-between gap-4 py-3">
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          className="flex lg:hidden h-10 w-10 items-center justify-between bg-input"
-        >
-          <Menu />
-        </Button>
-        <CoroomLogo />
-      </div>
+      <CoroomLogo />
 
       <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold md:text-base">
         {isAuthenticated && (
@@ -61,11 +53,19 @@ export function SiteHeader() {
         })}
       </nav>
 
-      <>
-        {user ? (
-          <UserDropdown />
+      <div className="flex items-center gap-2.5">
+        {!user ? (
+          <div className="hidden md:flex gap-2.5">
+            <Button
+              variant="outline"
+              className="rounded-full h-10 w-10"
+            >
+              <MessageCircleText className="size-5" />
+            </Button>
+            <UserDropdown />
+          </div>
         ) : (
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2.5">
             <Link href="/login" className="rounded-full bg-card/85 px-5 py-3 text-sm sm:text-base font-semibold shadow-sm transition hover:bg-card">
               Đăng nhập
             </Link>
@@ -74,7 +74,14 @@ export function SiteHeader() {
             </Link>
           </div>
         )}
-      </>
+
+        <Button
+          variant="ghost"
+          className="flex lg:hidden h-10 w-10 items-center justify-between"
+        >
+          <Menu />
+        </Button>
+      </div>
     </div>
   );
 }
