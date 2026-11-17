@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { Room } from "../../rooms/rooms.types";
 import { Button } from "@/components/ui/button";
-import { RoomsList } from "../../rooms/components/RoomsList";
+import RoomsList from "@/features/rooms/components/RoomsList";
 
 const rooms: Room[] = [
   { id: "1", title: "Phòng sáng, thoáng gần trung tâm", district: "Bình Thạnh", city: "TP.HCM", area: 25, price: 3500000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Phương", landlordAvatarUrl: "https://picsum.photos/100", saved: false, },
@@ -13,7 +13,7 @@ const rooms: Room[] = [
   { id: "5", title: "Phòng trọ có gác sạch sẽ", district: "Thủ Đức", city: "TP.HCM", area: 20, price: 2400000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Thanh", saved: false, },
 ];
 
-export function RecommendedRoomsSection() {
+export default function RecommendedRoomsSection() {
   return (
     <section className="flex flex-col pt-12 sm:pt-14">
       <div className="mb-8">

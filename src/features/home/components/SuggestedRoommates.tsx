@@ -35,7 +35,7 @@ const roommates: Roommate[] = [
   },
 ];
 
-export function SuggestedRoommatesSection() {
+export default function SuggestedRoommatesSection() {
   return (
     <section className="flex flex-col pt-12 sm:pt-14">
       <div className="mb-8">

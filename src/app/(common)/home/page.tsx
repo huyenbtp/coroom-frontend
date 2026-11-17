@@ -3,9 +3,9 @@
 import { useAuthStore } from "@/stores/auth.store";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { RecommendedRoomsSection } from "@/features/home/components/RecommendedRooms";
-import { RecentSavedRoomsSection } from "@/features/home/components/RecentSavedRooms";
-import { SuggestedRoommatesSection } from "@/features/home/components/SuggestedRoommates";
+import SuggestedRoommatesSection from "@/features/home/components/SuggestedRoommates";
+import RecommendedRoomsSection from "@/features/home/components/RecommendedRooms";
+import RecentSavedRoomsSection from "@/features/home/components/RecentSavedRooms";
 
 export default function HomePage() {
   const { user } = useAuthStore();

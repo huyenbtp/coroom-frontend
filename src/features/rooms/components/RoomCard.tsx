@@ -13,7 +13,7 @@ interface RoomCardProps {
   size?: "sm" | "md" | "lg";
 }
 
-export function RoomCard({
+export default function RoomCard({
   data,
   size = "md"
 }: RoomCardProps) {
@@ -41,7 +41,7 @@ export function RoomCard({
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm sm:text-base">
-              {data.price.toLocaleString()}đ
+              {data.price.toLocaleString("vi-VN")}đ
               <span className="font-medium text-muted-foreground text-xs sm:text-sm">
                 /tháng
               </span>
@@ -84,7 +84,7 @@ export function RoomCard({
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm">
-              {data.price.toLocaleString()}đ
+              {data.price.toLocaleString("vi-VN")}đ
               <span className="font-medium text-muted-foreground text-xs">
                 /tháng
               </span>
@@ -120,7 +120,7 @@ export function RoomCard({
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm sm:text-base">
-              {data.price.toLocaleString()}đ
+              {data.price.toLocaleString("vi-VN")}đ
               <span className="font-medium text-muted-foreground text-xs sm:text-sm">
                 /tháng
               </span>

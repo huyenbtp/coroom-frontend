@@ -1,6 +1,6 @@
 "use client"
 
-import { RoomCard } from "./RoomCard";
+import RoomCard from "./RoomCard";
 import { Room } from "../rooms.types";
 import { cn } from "cn";
 
@@ -10,7 +10,7 @@ interface RoomsListProps {
   className?: string;
 }
 
-export function RoomsList({
+export default function RoomsList({
   data,
   type = "default",
   className = ""

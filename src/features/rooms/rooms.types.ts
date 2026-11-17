@@ -12,3 +12,4 @@ export interface Room {
   saved: boolean;
 }
 
+export type RoomCategory = "phong-tro" | "nha-nguyen-can" | "ky-tuc-xa" | "can-ho";
