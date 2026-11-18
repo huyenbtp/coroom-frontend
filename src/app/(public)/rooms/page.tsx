@@ -117,13 +117,9 @@ export default function RoomsPage() {
 
   return (
     <>
-      <div className="landing-container py-4 sm:py-6">
-        <Suspense>
-          <RoomSearchResults onOpenFilter={handleOpenFilter} />
-        </Suspense>
-      </div>
-
-      <SiteFooter />
+      <Suspense>
+        <RoomSearchResults onOpenFilter={handleOpenFilter} />
+      </Suspense>
     </>
   );
 }
