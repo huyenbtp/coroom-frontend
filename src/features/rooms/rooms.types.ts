@@ -1,15 +1,67 @@
 export interface Room {
   id: string;
   title: string;
+  type?: RoomType;
   price: number;
-  area: number;
+  area?: number;
   district: string;
   city: string;
-  cover: string;
-  createdAt: string;
-  landlordName: string;
+  cover?: string;
+  status?: RoomStatus;
+  createdAt?: string;
+  landlordName?: string;
   landlordAvatarUrl?: string;
-  saved: boolean;
+  isSaved?: boolean;
 }
 
-export type RoomCategory = "phong-tro" | "nha-nguyen-can" | "ky-tuc-xa" | "can-ho";
+export type PaginationMeta = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type PaginatedRooms = {
+  data: Room[];
+  meta: PaginationMeta;
+};
+
+export type RoomQuery = {
+  type?: RoomType;
+  city?: string;
+  district?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minArea?: number;
+  maxArea?: number;
+  page?: number;
+  limit?: number;
+  sort?: RoomSortBy;
+};
+
+export const RoomType = {
+  BOARDING_HOUSE: "BOARDING_HOUSE",
+  APARTMENT: "APARTMENT",
+  DORMITORY: "DORMITORY",
+  WHOLE_HOUSE: "WHOLE_HOUSE",
+} as const;
+
+export type RoomType = (typeof RoomType)[keyof typeof RoomType];
+
+export const RoomStatus = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  RENTED: "RENTED",
+  HIDDEN: "HIDDEN",
+} as const;
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
+
+export const RoomSortBy = {
+  RELEVANCE: "relevance",
+  NEWEST: "newest",
+  PRICE_ASC: "price_asc",
+  PRICE_DESC: "price_desc",
+} as const;
+
+export type RoomSortBy = (typeof RoomSortBy)[keyof typeof RoomSortBy];

@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import RoomCard from "@/features/rooms/components/RoomCard";
 
 const rooms: Room[] = [
-  { id: "1", title: "Phòng sáng, thoáng gần trung tâm", district: "Bình Thạnh", city: "TP.HCM", area: 25, price: 3500000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Phương", landlordAvatarUrl: "https://picsum.photos/100", saved: true, },
-  { id: "2", title: "Phòng tiện nghi cho sinh viên", district: "Thủ Đức", city: "TP.HCM", area: 22, price: 2800000, cover: "https://picsum.photos/200/300", createdAt: "2026-11-14T09:32:04", landlordName: "Lan", saved: true, },
+  { id: "1", title: "Phòng sáng, thoáng gần trung tâm", type: "BOARDING_HOUSE", district: "Bình Thạnh", city: "TP.HCM", area: 25, price: 3500000, cover: "https://picsum.photos/200/300", status: "APPROVED", createdAt: "2026-11-14T09:32:04", landlordName: "Phương", landlordAvatarUrl: "https://picsum.photos/100", isSaved: false, },
+  { id: "2", title: "Phòng tiện nghi cho sinh viên", type: "BOARDING_HOUSE", district: "Thủ Đức", city: "TP.HCM", area: 22, price: 2800000, cover: "https://picsum.photos/200/300", status: "APPROVED", createdAt: "2026-11-14T09:32:04", landlordName: "Lan", isSaved: true, },
 ];
 
 export default function RecentSavedRoomsSection() {

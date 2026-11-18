@@ -54,7 +54,7 @@ export function SiteHeader() {
       </nav>
 
       <div className="flex items-center gap-2.5">
-        {!user ? (
+        {user ? (
           <div className="hidden md:flex gap-2.5">
             <Button
               variant="outline"

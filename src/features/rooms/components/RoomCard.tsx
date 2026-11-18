@@ -3,6 +3,7 @@ import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Room } from "@/features/rooms/rooms.types";
+import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "cn";
 import dayjs from "dayjs";
 import { Heart, MapPin } from "lucide-react";
@@ -17,9 +18,15 @@ export default function RoomCard({
   data,
   size = "md"
 }: RoomCardProps) {
+  const { isAuthenticated } = useAuthStore();
   const router = useRouter();
 
-  const handleSave = () => {
+  const handleSave = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+
+    if (!isAuthenticated) {
+      router.push("/login")
+    }
     //TODO: logic lưu phòng
   }
 
@@ -30,7 +37,7 @@ export default function RoomCard({
     >
       <CardContent className="flex gap-2 sm:gap-4">
         <ImageWithFallback
-          src={data.cover}
+          src={data.cover || ""}
           alt={data.title}
           className="h-25 w-25 object-cover rounded-md"
         />
@@ -69,12 +76,12 @@ export default function RoomCard({
           <Heart
             className={cn(
               "size-7 fill-foreground/80 stroke-background",
-              data.saved && "fill-destructive text-destructive"
+              data.isSaved && "fill-destructive text-destructive"
             )}
           />
         </Button>
         <ImageWithFallback
-          src={data.cover}
+          src={data.cover || ""}
           alt={data.title}
           className="h-52 object-cover w-full"
         />
@@ -110,7 +117,7 @@ export default function RoomCard({
     >
       <CardContent className="px-0 sm:px-4 sm:flex">
         <ImageWithFallback
-          src={data.cover}
+          src={data.cover || ""}
           alt={data.title}
           className="h-52 object-cover w-full sm:w-60 sm:rounded-md"
         />
@@ -138,7 +145,7 @@ export default function RoomCard({
             <div className="flex items-center gap-2">
               <UserAvatar
                 src={data.landlordAvatarUrl}
-                fallback={data.landlordName[0].toUpperCase()}
+                fallback={data.landlordName ? data.landlordName[0]?.toUpperCase() : "C"}
                 classname="size-8 sm:size-10"
               />
               <div className="flex flex-col">
@@ -155,7 +162,7 @@ export default function RoomCard({
               <Heart
                 className={cn(
                   "size-5",
-                  data.saved && "fill-destructive text-destructive"
+                  data.isSaved && "fill-destructive text-destructive"
                 )}
               />
               Lưu

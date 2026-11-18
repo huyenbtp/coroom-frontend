@@ -7,29 +7,29 @@ import { cn } from "cn";
 
 const ROOM_TYPE_OPTIONS = [
   { label: "Tất cả ", value: "", },
-  { label: "Phòng trọ", value: "phong-tro", },
-  { label: "Nhà nguyên căn", value: "nha-nguyen-can", },
-  { label: "Ký túc xá", value: "ky-tuc-xa", },
-  { label: "Căn hộ", value: "can-ho", },
+  { label: "Phòng trọ", value: "BOARDING_HOUSE", },
+  { label: "Nhà nguyên căn", value: "WHOLE_HOUSE", },
+  { label: "Ký túc xá", value: "DORMITORY", },
+  { label: "Căn hộ", value: "APARTMENT", },
 ];
 
 const PRICE_OPTIONS = [
-  { label: "Tất cả", value: "all", from: null, to: null },
-  { label: "Dưới 1 triệu", value: "under-1m", from: null, to: 1000000 },
-  { label: "1 - 2 triệu", value: "1m-2m", from: 1000000, to: 2000000 },
-  { label: "2 - 3 triệu", value: "2m-3m", from: 2000000, to: 3000000 },
-  { label: "3 - 5 triệu", value: "3m-5m", from: 3000000, to: 5000000 },
-  { label: "Trên 5 triệu", value: "over-5m", from: 5000000, to: null },
+  { label: "Tất cả", value: "all", min: null, max: null },
+  { label: "Dưới 1 triệu", value: "under-1m", min: null, max: 1000000 },
+  { label: "1 - 2 triệu", value: "1m-2m", min: 1000000, max: 2000000 },
+  { label: "2 - 3 triệu", value: "2m-3m", min: 2000000, max: 3000000 },
+  { label: "3 - 5 triệu", value: "3m-5m", min: 3000000, max: 5000000 },
+  { label: "Trên 5 triệu", value: "over-5m", min: 5000000, max: null },
 ];
 
 const AREA_OPTIONS = [
-  { label: "Tất cả", value: "all", from: null, to: null },
-  { label: "Dưới 20m2", value: "under-20m2", from: null, to: 20 },
-  { label: "Từ 20m2 - 30m2", value: "20m2-30m2", from: 20, to: 30 },
-  { label: "Từ 30m2 - 50m2", value: "30m2-50m2", from: 30, to: 50 },
-  { label: "Từ 50m2 - 70m2", value: "50m2-70m2", from: 50, to: 70 },
-  { label: "Từ 70m2 - 90m2", value: "70m2-90m2", from: 70, to: 90 },
-  { label: "Trên 90m2", value: "over-90m2", from: 90, to: null },
+  { label: "Tất cả", value: "all", min: null, max: null },
+  { label: "Dưới 20m2", value: "under-20m2", min: null, max: 20 },
+  { label: "Từ 20m2 - 30m2", value: "20m2-30m2", min: 20, max: 30 },
+  { label: "Từ 30m2 - 50m2", value: "30m2-50m2", min: 30, max: 50 },
+  { label: "Từ 50m2 - 70m2", value: "50m2-70m2", min: 50, max: 70 },
+  { label: "Từ 70m2 - 90m2", value: "70m2-90m2", min: 70, max: 90 },
+  { label: "Trên 90m2", value: "over-90m2", min: 90, max: null },
 ];
 
 export default function RoomsFilter() {
@@ -39,24 +39,24 @@ export default function RoomsFilter() {
   const type = searchParams.get("type") || "";
   const city = searchParams.get("city") || "";
   const district = searchParams.get("district") || "";
-  const fromPrice = Number(searchParams.get("fromPrice"));
-  const toPrice = Number(searchParams.get("toPrice"));
-  const fromArea = Number(searchParams.get("fromArea"));
-  const toArea = Number(searchParams.get("toArea"));
+  const minPrice = Number(searchParams.get("minPrice"));
+  const maxPrice = Number(searchParams.get("maxPrice"));
+  const minArea = Number(searchParams.get("minArea"));
+  const maxArea = Number(searchParams.get("maxArea"));
 
   const matchedPriceOption = PRICE_OPTIONS.find((opt) => {
-    const optFromStr = opt.from !== null ? opt.from : null;
-    const optToStr = opt.to !== null ? opt.to : null;
-    return optFromStr === fromPrice && optToStr === toPrice;
+    const optFromStr = opt.min !== null ? opt.min : null;
+    const optToStr = opt.max !== null ? opt.max : null;
+    return optFromStr === minPrice && optToStr === maxPrice;
   });
 
   const selectedPriceValue = matchedPriceOption
     ? matchedPriceOption.value : "";
 
   const matchedAreaOption = AREA_OPTIONS.find((opt) => {
-    const optFromStr = opt.from !== null ? opt.from : null;
-    const optToStr = opt.to !== null ? opt.to : null;
-    return optFromStr === fromArea && optToStr === toArea;
+    const optFromStr = opt.min !== null ? opt.min : null;
+    const optToStr = opt.max !== null ? opt.max : null;
+    return optFromStr === minArea && optToStr === maxArea;
   });
 
   const selectedAreaValue = matchedAreaOption
@@ -91,11 +91,11 @@ export default function RoomsFilter() {
     if (!selected) return;
 
     const newQuery = updateQueryParams(searchParams, {
-      fromPrice: value !== "all"
-        ? selected.from && selected.from
+      minPrice: value !== "all"
+        ? selected.min && selected.min
         : "",
-      toPrice: value !== "all"
-        ? selected.to && selected.to
+      maxPrice: value !== "all"
+        ? selected.max && selected.max
         : "",
       page: 1,
     });
@@ -107,11 +107,11 @@ export default function RoomsFilter() {
     if (!selected) return;
 
     const newQuery = updateQueryParams(searchParams, {
-      fromArea: value !== "all"
-        ? selected.from && selected.from
+      minArea: value !== "all"
+        ? selected.min && selected.min
         : "",
-      toArea: value !== "all"
-        ? selected.to && selected.to
+      maxArea: value !== "all"
+        ? selected.max && selected.max
         : "",
       page: 1,
     });
