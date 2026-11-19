@@ -70,7 +70,7 @@ axiosInstance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await axios.post(
+        await axiosInstance.post(
           baseURL + "/auth/refresh"
         );
 
