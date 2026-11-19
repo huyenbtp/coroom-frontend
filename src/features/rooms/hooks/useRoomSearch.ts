@@ -2,9 +2,10 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { useRooms } from "./useRooms";
+import { useRooms, useMyRooms } from "./useRooms";
 import {
   RoomSortBy,
+  RoomStatus,
   RoomType,
   type RoomQuery,
 } from "../rooms.types";
@@ -37,6 +38,7 @@ export function parseRoomQuery(params: URLSearchParams): RoomQuery {
     maxPrice: toNumber(params.get("maxPrice")),
     minArea: toNumber(params.get("minArea")),
     maxArea: toNumber(params.get("maxArea")),
+    status: toEnum(params.get("status"), Object.values(RoomStatus)),
     page: toNumber(params.get("page")) ?? 1,
     limit: toNumber(params.get("limit")) ?? 10,
     sort: toEnum(params.get("sort"), Object.values(RoomSortBy)) ?? RoomSortBy.RELEVANCE,
@@ -53,4 +55,16 @@ export function useRoomSearch() {
   );
 
   return useRooms(query);
+}
+
+export function useMyPostSearch() {
+  const searchParams = useSearchParams();
+
+  // Chuỗi query là key để React Query nhận biết khi URL đổi
+  const query = useMemo(
+    () => parseRoomQuery(new URLSearchParams(searchParams.toString())),
+    [searchParams],
+  );
+
+  return useMyRooms(query);
 }

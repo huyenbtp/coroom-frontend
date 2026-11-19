@@ -16,11 +16,10 @@ export default function DashboardLayout({
       </header>
 
       <main className="">
-        <div className="landing-container py-4 sm:py-6">
+        <div className="section-container py-4 sm:py-6">
           {children}
         </div>
       </main>
-
 
       <SiteFooter />
     </div>

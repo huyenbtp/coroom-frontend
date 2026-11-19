@@ -14,6 +14,22 @@ export interface Room {
   isSaved?: boolean;
 }
 
+export interface MyPost {
+  id: string;
+  title: string;
+  type: RoomType;
+  price: number;
+  area: number;
+  district: string;
+  city: string;
+  cover?: string;
+  status: RoomStatus;
+  createdAt: string;
+  numberOfViews?: number;
+  numberOfSaves?: number;
+  numberOfContacts?: number;
+}
+
 export type PaginationMeta = {
   page: number;
   limit: number;
@@ -26,6 +42,11 @@ export type PaginatedRooms = {
   meta: PaginationMeta;
 };
 
+export type PaginatedMyPosts = {
+  data: MyPost[];
+  meta: PaginationMeta;
+};
+
 export type RoomQuery = {
   type?: RoomType;
   city?: string;
@@ -34,6 +55,7 @@ export type RoomQuery = {
   maxPrice?: number;
   minArea?: number;
   maxArea?: number;
+  status?: RoomStatus;
   page?: number;
   limit?: number;
   sort?: RoomSortBy;
@@ -51,6 +73,7 @@ export type RoomType = (typeof RoomType)[keyof typeof RoomType];
 export const RoomStatus = {
   PENDING: "PENDING",
   APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
   RENTED: "RENTED",
   HIDDEN: "HIDDEN",
 } as const;

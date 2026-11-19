@@ -1,5 +1,6 @@
 import axios from "@/lib/api/axios";
 import type {
+  PaginatedMyPosts,
   PaginatedRooms,
   Room,
   RoomQuery,
@@ -14,7 +15,7 @@ const roomApi = {
 
   // Landlord: phòng do tôi đăng
   getMine: (params?: RoomQuery) =>
-    axios.get<PaginatedRooms, PaginatedRooms>("/rooms/mine", {
+    axios.get<PaginatedMyPosts, PaginatedMyPosts>("/rooms/mine", {
       params,
     }),
 

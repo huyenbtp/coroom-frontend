@@ -11,7 +11,6 @@ const navItems = [
   //{ label: "Trang chủ", href: "/home" },
   { label: "Tìm phòng", href: "/rooms" },
   { label: "Tìm roommate", href: "/roommates" },
-  { label: "Đăng tin cho thuê", href: "/login" },
 ];
 
 export function SiteHeader() {
@@ -51,6 +50,29 @@ export function SiteHeader() {
             </Link>
           )
         })}
+
+        {!isAuthenticated && (
+          <Link
+            href={"/login"}
+            className={cn(
+              "transition-opacity hover:opacity-70 text-foreground"
+            )}
+          >
+            Đăng tin cho thuê
+          </Link>
+        )}
+        
+        {isAuthenticated && user?.role === "LANDLORD" && (
+          <Link
+            href={"/my-posts"}
+            className={cn(
+              "transition-opacity hover:opacity-70",
+              pathname === "/my-posts" ? "text-primary" : "text-foreground"
+            )}
+          >
+            Đăng tin cho thuê
+          </Link>
+        )}
       </nav>
 
       <div className="flex items-center gap-2.5">
