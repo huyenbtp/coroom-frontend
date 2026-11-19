@@ -64,7 +64,7 @@ export default function MyPostCard({
           variant="secondary"
           size="icon"
           onClick={handleMore}
-          className="absolute top-2 right-2"
+          className="absolute top-2 right-2 bg-card"
         >
           <MoreVertical className="size-5" />
         </Button>
@@ -105,7 +105,7 @@ export default function MyPostCard({
           <div className="flex mt-3.5 py-2.5 border-y">
             <div className="flex-1 text-center">
               <div className="font-bold text-sm">
-                {data.numberOfViews}
+                {data.numberOfViews ?? "0"}
               </div>
               <div className="font-semibold text-muted-foreground">
                 Xem
@@ -113,7 +113,7 @@ export default function MyPostCard({
             </div>
             <div className="flex-1 text-center">
               <div className="font-bold text-sm">
-                {data.numberOfSaves}
+                {data.numberOfSaves ?? "0"}
               </div>
               <div className="font-semibold text-muted-foreground">
                 Lưu
@@ -121,7 +121,7 @@ export default function MyPostCard({
             </div>
             <div className="flex-1 text-center">
               <div className="font-bold text-sm">
-                {data.numberOfContacts}
+                {data.numberOfContacts ?? "0"}
               </div>
               <div className="font-semibold text-muted-foreground">
                 Liên hệ
