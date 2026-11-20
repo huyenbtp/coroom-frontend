@@ -21,10 +21,12 @@ const POST_STATUS_COLORS: Record<RoomStatus, string> = {
   HIDDEN: "text-accent-foreground bg-accent",
 };
 
+export const getPostStatusLabel = (status: RoomStatus) => POST_STATUS_OPTIONS.find(
+  (option) => option.value === status
+)?.label;
+
 export const getPostStatusBadge = (status: RoomStatus) => {
-  const label = POST_STATUS_OPTIONS.find(
-    (option) => option.value === status
-  )?.label;
+  const label = getPostStatusLabel(status);
 
   return (
     <Badge
@@ -57,7 +59,7 @@ export default function MyPostCard({
 
   return (
     <Card
-      className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md rounded-md p-0"
+      className="overflow-hidden transition hover:-translate-y-1 hover:shadow-md rounded-md p-0"
     >
       <CardContent className="relative p-0">
         <Button

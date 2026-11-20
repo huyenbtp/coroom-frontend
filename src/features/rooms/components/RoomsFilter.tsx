@@ -4,6 +4,7 @@ import Combobox from "@/components/shared/Combobox";
 import { useRouter, useSearchParams } from "next/navigation";
 import { updateQueryParams } from "@/lib/utils";
 import { cn } from "cn";
+import { RoomType } from "../rooms.types";
 
 const ROOM_TYPE_OPTIONS = [
   { label: "Tất cả ", value: "", },
@@ -12,6 +13,10 @@ const ROOM_TYPE_OPTIONS = [
   { label: "Ký túc xá", value: "DORMITORY", },
   { label: "Căn hộ", value: "APARTMENT", },
 ];
+
+export const getRoomTypeLabel = (type: RoomType) => ROOM_TYPE_OPTIONS.find(
+  (option) => option.value === type
+)?.label;
 
 const PRICE_OPTIONS = [
   { label: "Tất cả", value: "all", min: null, max: null },
