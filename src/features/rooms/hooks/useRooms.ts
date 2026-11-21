@@ -13,6 +13,7 @@ export const roomKeys = {
   mine: (params?: RoomQuery) => [...roomKeys.all, "mine", params ?? {}] as const,
   details: () => [...roomKeys.all, "detail"] as const,
   detail: (id: string) => [...roomKeys.details(), id] as const,
+  detailMyPost: (id: string) => [...roomKeys.details(), "mine", id] as const,
 };
 
 export function useRooms(params?: RoomQuery) {
@@ -34,7 +35,15 @@ export function useMyRooms(params?: RoomQuery) {
 export function useRoom(id: string) {
   return useQuery({
     queryKey: roomKeys.detail(id),
-    queryFn: () => roomApi.getDetail(id),
+    queryFn: () => roomApi.getPublicRoomDetail(id),
+    enabled: !!id,
+  });
+}
+
+export function useMyPostDetail(id: string) {
+  return useQuery({
+    queryKey: roomKeys.detailMyPost(id),
+    queryFn: () => roomApi.getMyPostDetail(id),
     enabled: !!id,
   });
 }

@@ -1,5 +1,6 @@
 import axios from "@/lib/api/axios";
 import type {
+  MyPostDetail,
   PaginatedMyPosts,
   PaginatedRooms,
   Room,
@@ -20,8 +21,12 @@ const roomApi = {
     }),
 
   // Public: chi tiết phòng
-  getDetail: (id: string) =>
-    axios.get<Room, Room>(`/rooms/${id}`),
+  getPublicRoomDetail: (id: string) =>
+    axios.get<MyPostDetail, MyPostDetail>(`/rooms/${id}`),
+
+  // Landlord only: chi tiết tin đăng của bản thân
+  getMyPostDetail: (id: string) =>
+    axios.get<MyPostDetail, MyPostDetail>(`/rooms/mine/${id}`),
 
 };
 

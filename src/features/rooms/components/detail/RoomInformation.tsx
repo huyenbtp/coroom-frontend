@@ -21,7 +21,7 @@ export default function RoomInformation({
     },
     {
       label: "Giá thuê",
-      value: `${data.price.toLocaleString()}đ/tháng`,
+      value: `${data.price.toLocaleString("vi-VN")}đ/tháng`,
     },
     {
       label: "Diện tích",
@@ -29,7 +29,7 @@ export default function RoomInformation({
     },
     {
       label: "Số người tối đa",
-      value: `${data.maxOccupants} chỗ`,
+      value: `${data.maxOccupants}`,
     },
     {
       label: "Hút thuốc",
@@ -37,7 +37,7 @@ export default function RoomInformation({
     },
     {
       label: "Nuôi thú cưng",
-      value: data.allowSmoking ? "Có thể" : "Không",
+      value: data.allowPets ? "Có thể" : "Không",
     },
   ];
 
