@@ -153,3 +153,31 @@ export interface Amenity {
   name: string;
   icon: string;
 }
+
+export type CreateRoomInput = {
+  title: string;
+  type: RoomType;
+  description?: string;
+  price: number;
+  area: number;
+  address: string;
+  ward?: string;
+  district?: string;
+  city: string;
+  latitude?: number;
+  longitude?: number;
+  maxOccupants?: number;
+  allowSmoking?: boolean;
+  allowPets?: boolean;
+  amenityIds?: string[];
+};
+
+export type UpdateRoomInput = Partial<CreateRoomInput>;
+
+export type UpdateRoomStatusInput = {
+  status: Exclude<RoomStatus, "PENDING">;
+};
+
+export type DeleteRoomResponse = {
+  message: string;
+};
