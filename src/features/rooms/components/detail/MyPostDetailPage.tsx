@@ -16,7 +16,7 @@ import RoomLocation from "@/features/rooms/components/detail/RoomLocation";
 import PostStatusCard from "@/features/rooms/components/detail/PostStatusCard";
 import RoomStatistics from "@/features/rooms/components/detail/RoomStatistics";
 import SectionCard from "@/components/shared/SectionCard";
-import { getPostStatusBadge } from "@/features/rooms/components/MyPostCard";
+import { getPostStatusBadge } from "../listing/MyPostCard";
 import { MyPostDetail, RoomStatus } from "@/features/rooms/rooms.types";
 import dayjs from "dayjs";
 import { useMyPostDetail } from "@/features/rooms/hooks/useRooms";

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { updateQueryParams } from "@/lib/utils";
 import SearchBar from "@/components/shared/SearchBar";
-import RoomsFilter from "@/features/rooms/components/RoomsFilter";
-import RoomsList from "@/features/rooms/components/RoomsList";
+import RoomsFilter from "@/features/rooms/components/listing/RoomsFilter";
+import RoomsList from "@/features/rooms/components/listing/RoomsList";
 import { Filter, ListSortDescending, MapPin } from "lucide-react";
 import { useRoomSearch } from "@/features/rooms/hooks/useRoomSearch";
 

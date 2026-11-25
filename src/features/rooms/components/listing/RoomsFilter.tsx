@@ -4,7 +4,7 @@ import Combobox from "@/components/shared/Combobox";
 import { useRouter, useSearchParams } from "next/navigation";
 import { updateQueryParams } from "@/lib/utils";
 import { cn } from "cn";
-import { RoomType } from "../rooms.types";
+import { RoomType } from "../../rooms.types";
 
 const ROOM_TYPE_OPTIONS = [
   { label: "Tất cả ", value: "", },

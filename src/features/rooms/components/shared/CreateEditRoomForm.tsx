@@ -24,14 +24,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { AMENITY_ICONS } from "@/lib/amenity-icon";
 import { cn } from "@/lib/utils";
 
-import { RoomType, type Amenity } from "../rooms.types";
+import { RoomType, type Amenity } from "../../rooms.types";
 import {
   MAX_AMENITIES_COUNT,
   MAX_MAX_OCCUPANTS,
   MAX_TITLE_LENGTH,
   MIN_MAX_OCCUPANTS,
   type RoomFormValues,
-} from "../schemas/createRoom.schema";
+} from "../../schemas/createRoom.schema";
 
 interface CreateEditRoomFormProps {
   mode?: "create" | "edit";

@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getRoomTypeLabel } from "../RoomsFilter";
+import { getRoomTypeLabel } from "../listing/RoomsFilter";
 import { RoomDetail } from "../../rooms.types";
 
 interface RoomInformationProps {

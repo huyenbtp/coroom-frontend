@@ -6,8 +6,8 @@ import AlertDialog from "@/components/shared/AlertDialog";
 import { updateQueryParams } from "@/lib/utils"
 import { ChevronLeft, ChevronRight, Package, Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import MyPostCard from "@/features/rooms/components/MyPostCard";
-import MyPostsFilter from "@/features/rooms/components/MyPostsFilter";
+import MyPostCard from "@/features/rooms/components/listing/MyPostCard";
+import MyPostsFilter from "@/features/rooms/components/listing/MyPostsFilter";
 import { useMyPostSearch } from "@/features/rooms/hooks/useRoomSearch";
 
 function MyPostsResult() {

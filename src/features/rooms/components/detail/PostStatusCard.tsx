@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getPostStatusBadge } from "../MyPostCard";
+import { getPostStatusBadge } from "../listing/MyPostCard";
 import { TrendingUp } from "lucide-react";
 import dayjs from "dayjs";
 import { RoomStatus } from "../../rooms.types";

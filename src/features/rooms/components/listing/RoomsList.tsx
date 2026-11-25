@@ -1,7 +1,7 @@
 "use client"
 
 import RoomCard from "./RoomCard";
-import { Room } from "../rooms.types";
+import { Room } from "../../rooms.types";
 import { cn } from "cn";
 
 interface RoomsListProps {

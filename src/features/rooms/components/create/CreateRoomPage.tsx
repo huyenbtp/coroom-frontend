@@ -17,7 +17,7 @@ import {
   toCreateRoomPayload,
   type RoomFormValues,
 } from "../../schemas/createRoom.schema";
-import CreateEditRoomForm from "../CreateEditRoomForm";
+import CreateEditRoomForm from "../shared/CreateEditRoomForm";
 
 export default function CreateRoomPage() {
   const router = useRouter();
@@ -100,7 +100,7 @@ export default function CreateRoomPage() {
         isLoadingAmenities={isLoadingAmenities}
         isPending={isPending}
         onSubmit={handleSubmit}
-        onCancel={() => router.push("/my-posts")}
+        onCancel={() => router.back()}
       />
 
       <NotificationDialog
