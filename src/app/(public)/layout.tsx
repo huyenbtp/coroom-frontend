@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
@@ -12,7 +13,9 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen">
       <header className="border-b bg-background sticky top-0 z-50">
-        <SiteHeader />
+        <Suspense>
+          <SiteHeader />
+        </Suspense>
       </header>
 
       <main className="">
