@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import {
+  BedDouble,
   Building2,
   Check,
   House,
@@ -12,12 +13,10 @@ import {
   Plus,
   Sparkles,
   Users,
-  BedDouble,
 } from "lucide-react";
 
 import SectionCard from "@/components/shared/SectionCard";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,21 +24,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { AMENITY_ICONS } from "@/lib/amenity-icon";
 import { cn } from "@/lib/utils";
 
-import { RoomType, type Amenity } from "../../rooms.types";
+import { RoomType, type Amenity } from "../rooms.types";
 import {
   MAX_AMENITIES_COUNT,
   MAX_MAX_OCCUPANTS,
   MAX_TITLE_LENGTH,
   MIN_MAX_OCCUPANTS,
-  type CreateRoomFormValues,
-} from "../../schemas/createRoom.schema";
+  type RoomFormValues,
+} from "../schemas/createRoom.schema";
 
-interface CreateRoomFormProps {
-  form: UseFormReturn<CreateRoomFormValues>;
+interface CreateEditRoomFormProps {
+  mode?: "create" | "edit";
+  form: UseFormReturn<RoomFormValues>;
   amenities: Amenity[];
   isLoadingAmenities?: boolean;
   isPending: boolean;
-  onSubmit: (values: CreateRoomFormValues) => void;
+  onSubmit: (values: RoomFormValues) => void;
   onCancel: () => void;
 }
 
@@ -90,16 +90,19 @@ const parseOptionalNumber = (value: string) => {
   return Number(value);
 };
 
-export default function CreateRoomForm({
+export default function CreateEditRoomForm({
+  mode = "create",
   form,
   amenities,
   isLoadingAmenities = false,
   isPending,
   onSubmit,
   onCancel,
-}: CreateRoomFormProps) {
+}: CreateEditRoomFormProps) {
   const [geoStatus, setGeoStatus] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState(false);
+
+  const isEditMode = mode === "edit";
 
   const {
     register,
@@ -657,7 +660,7 @@ export default function CreateRoomForm({
         </SectionCard>
       </div>
 
-      {/* Cột phải: Quy định & Thao tác đăng tin */}
+      {/* Cột phải: Quy định & Thao tác đăng/lưu tin */}
       <div className="space-y-5 lg:sticky lg:top-24">
         <SectionCard title="Quy định & Sức chứa">
           <div className="space-y-5">
@@ -780,18 +783,28 @@ export default function CreateRoomForm({
           </div>
         </SectionCard>
 
-        {/* Card xác nhận đăng tin */}
-        <SectionCard title="Xuất bản tin đăng">
+        {/* Card xác nhận đăng / lưu tin */}
+        <SectionCard title={isEditMode ? "Lưu thay đổi" : "Xuất bản tin đăng"}>
           <>
             <div className="flex items-start gap-2.5 rounded-lg bg-secondary/50 p-3 text-xs leading-5 text-accent-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-              <span>
-                Sau khi gửi, tin đăng sẽ ở trạng thái{" "}
-                <strong className="font-semibold text-foreground">
-                  Chờ duyệt
-                </strong>{" "}
-                trước khi hiển thị công khai tới người tìm phòng.
-              </span>
+              {isEditMode ? (
+                <span>
+                  Vui lòng kiểm tra kỹ các thông tin đã chỉnh sửa trước khi bấm{" "}
+                  <strong className="font-semibold text-foreground">
+                    Lưu thay đổi
+                  </strong>
+                  .
+                </span>
+              ) : (
+                <span>
+                  Sau khi gửi, tin đăng sẽ ở trạng thái{" "}
+                  <strong className="font-semibold text-foreground">
+                    Chờ duyệt
+                  </strong>{" "}
+                  trước khi hiển thị công khai tới người tìm phòng.
+                </span>
+              )}
             </div>
 
             {errors.root && (
@@ -806,7 +819,13 @@ export default function CreateRoomForm({
                 disabled={isPending}
                 className="h-12 w-full text-base font-bold"
               >
-                {isPending ? "Đang đăng tin..." : "Đăng tin ngay"}
+                {isEditMode
+                  ? isPending
+                    ? "Đang lưu thay đổi..."
+                    : "Lưu thay đổi"
+                  : isPending
+                    ? "Đang đăng tin..."
+                    : "Đăng tin ngay"}
               </Button>
 
               <Button

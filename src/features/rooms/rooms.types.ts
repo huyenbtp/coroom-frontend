@@ -99,8 +99,11 @@ export interface RoomDetail {
   price: number;
   area: number;
   address: string;
+  ward?: string;
   district: string;
   city: string;
+  latitude?: number;
+  longitude?: number;
 
   maxOccupants: number;
   allowSmoking: boolean;
@@ -123,8 +126,11 @@ export interface MyPostDetail {
   price: number;
   area: number;
   address: string;
+  ward?: string;
   district: string;
   city: string;
+  latitude?: number;
+  longitude?: number;
 
   maxOccupants: number;
   allowSmoking: boolean;

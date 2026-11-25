@@ -16,7 +16,7 @@ export const MAX_AMENITIES_COUNT = 20;
 const hasMaxTwoDecimals = (value: number) =>
   Number.isFinite(value) && Number(value.toFixed(2)) === value;
 
-export const createRoomSchema = z.object({
+export const roomFormSchema = z.object({
   title: z
     .string()
     .trim()
@@ -89,11 +89,12 @@ export const createRoomSchema = z.object({
     .optional(),
 });
 
-export type CreateRoomFormValues = z.infer<typeof createRoomSchema>;
+export const createRoomSchema = roomFormSchema;
 
-export function toCreateRoomPayload(
-  values: CreateRoomFormValues
-): CreateRoomInput {
+export type RoomFormValues = z.infer<typeof roomFormSchema>;
+export type CreateRoomFormValues = RoomFormValues;
+
+export function toCreateRoomPayload(values: RoomFormValues): CreateRoomInput {
   const cleanOptionalString = (val?: string) => {
     const trimmed = val?.trim();
     return trimmed ? trimmed : undefined;
