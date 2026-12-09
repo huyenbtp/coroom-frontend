@@ -5,6 +5,7 @@ import {
   Pencil,
 } from "lucide-react";
 
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 //import { Progress } from "@/components/ui/progress";
@@ -20,6 +21,11 @@ import { getPostStatusBadge } from "../listing/MyPostCard";
 import { MyPostDetail, RoomStatus } from "@/features/rooms/rooms.types";
 import dayjs from "dayjs";
 import { useMyPostDetail } from "@/features/rooms/hooks/useRooms";
+import BackButton from "@/components/shared/BackButton";
+import AlertDialog from "@/components/shared/AlertDialog";
+import { useUpdateRoomStatus } from "../../hooks/useRoomMutations";
+import { ApiError } from "next/dist/server/api-utils";
+import NotificationDialog from "@/components/shared/NotificationDialog";
 
 // Mock data - sau này thay bằng dữ liệu từ API
 const room: MyPostDetail = {
@@ -77,9 +83,34 @@ export default function MyPostDetailPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { data: room, isLoading } = useMyPostDetail(id);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [notificationMessage, setNotificationMessage] = useState("");
+  const [alertVisible, setAlertVisible] = useState(false);
+  const [newStatus, setNewStatus] = useState<"HIDDEN" | "RENTED">();
+  const { mutate: updateRoomStatus, isError } = useUpdateRoomStatus();
 
-  const handleHidePost = () => {
+  const onSubmitStatus = (status: "HIDDEN" | "RENTED") => {
+    updateRoomStatus(
+      { id, input: { status } },
+      {
+        onSuccess: () => {
+          setNotificationMessage("Cập nhật tin thành công");
+          setIsNotificationOpen(true);
+        },
+        onError: (error) => {
+          const message =
+            error instanceof ApiError
+              ? error.message
+              : "Cập nhật thất bại. Vui lòng thử lại sau.";
+          setNotificationMessage(message);
+        },
+      }
+    );
+  };
 
+  const handleUpdateStatus = (status: "HIDDEN" | "RENTED") => {
+    setNewStatus(status);    
+    setAlertVisible(true);
   };
 
   if (isLoading) return (
@@ -94,26 +125,13 @@ export default function MyPostDetailPage() {
   );
 
   return (
-    <div className="space-y-5 mt-4 mb-8">
+    <div className="space-y-5 mb-8">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-              {room.title}
-            </h1>
-            {getPostStatusBadge(room.status as RoomStatus)}
-          </div>
+        <BackButton />
 
-          <p className="flex text-xs text-accent-foreground gap-1">
-            {room.address}, {room.district}, {room.city}
-            <span>·</span>
-            Đăng lúc: {dayjs(room.createdAt).format("HH:mm, DD/MM/YYYY")}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <Button
             variant="secondary"
             className="p-6 pl-5 gap-3"
@@ -126,7 +144,7 @@ export default function MyPostDetailPage() {
           <Button
             variant="secondary"
             className="p-6 pl-5 gap-3"
-            onClick={() => handleHidePost()}
+            onClick={() => handleUpdateStatus("HIDDEN")}
           >
             <EyeOff className="mr-1.5 size-4" />
             Ẩn tin
@@ -150,6 +168,12 @@ export default function MyPostDetailPage() {
 
         {/* Left column */}
         <div className="space-y-4 lg:col-span-2">
+          <SectionCard title="Tiêu đề tin đăng">
+            <p className="text-sm leading-7 text-accent-foreground">
+              {room.title}
+            </p>
+          </SectionCard>
+
           <RoomInformation data={room} />
 
           <SectionCard title="Mô tả">
@@ -171,6 +195,7 @@ export default function MyPostDetailPage() {
         <div className="space-y-4">
           <PostStatusCard
             status={room.status}
+            setStatus={handleUpdateStatus}
             createdAt={room.createdAt}
           />
 
@@ -182,7 +207,32 @@ export default function MyPostDetailPage() {
           />
         </div>
       </div>
-    </div>
 
+      <AlertDialog
+        visible={alertVisible}
+        onVisibleChange={setAlertVisible}
+        message={
+          newStatus === "HIDDEN" ? "Xác nhận ẩn tin này?"
+            : newStatus === "RENTED" ? "Xác nhận phòng đã được cho thuê?" : ""
+        }
+        description={newStatus === "HIDDEN" ?
+          "Sau khi xác nhận, tin sẽ không còn được hiển thị công khai, chỉ mình bạn có thể xem tin."
+          : ""
+        }
+        onConfirm={() => {
+          if (!newStatus) return;
+          onSubmitStatus(newStatus);
+        }}
+      />
+      <NotificationDialog
+        variant={isError ? "error" : "success"}
+        visible={isNotificationOpen}
+        onVisibleChange={setIsNotificationOpen}
+        message={isError ? "Thất bại" : "Thành công"}
+        description={notificationMessage}
+        confirmText="Ok"
+        onConfirm={() => setIsNotificationOpen(false)}
+      />
+    </div>
   )
 }

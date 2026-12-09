@@ -7,17 +7,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getPostStatusBadge } from "../listing/MyPostCard";
-import { TrendingUp } from "lucide-react";
+import { Check, TrendingUp } from "lucide-react";
 import dayjs from "dayjs";
 import { RoomStatus } from "../../rooms.types";
 
 interface PostStatusCardProps {
   status: RoomStatus;
+  setStatus: (status: "HIDDEN" | "RENTED") => void;
   createdAt: string;
 }
 
 export default function PostStatusCard({
   status,
+  setStatus,
   createdAt,
 }: PostStatusCardProps) {
   return (
@@ -36,6 +38,17 @@ export default function PostStatusCard({
             {dayjs(createdAt).format("HH:mm, DD/MM/YYYY")}
           </span>
         </div>
+        
+        {status !== "RENTED" && (
+          <Button 
+          variant="secondary" 
+          className="w-full h-auto py-3 text-primary"
+          onClick={() => setStatus("RENTED")}
+          >
+            <Check />
+            Đánh dấu là Đã cho thuê
+          </Button>
+        )}
 
         {/** 
         <Progress value={65} className="h-1.5" />

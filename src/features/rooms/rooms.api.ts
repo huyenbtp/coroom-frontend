@@ -42,7 +42,7 @@ const roomApi = {
 
   // Landlord: đổi trạng thái
   updateStatus: (id: string, payload: UpdateRoomStatusInput) =>
-    axios.patch<Room, Room>(`/rooms/${id}`, payload),
+    axios.patch<Room, Room>(`/rooms/${id}/status`, payload),
 
   // Landlord: xóa tin
   remove: (id: string) =>
