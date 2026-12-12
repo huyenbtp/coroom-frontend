@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { LogOut, UserRound, Settings, ChevronDown } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, UserRound, Settings, ChevronDown, RefreshCcw } from "lucide-react";
 
 //import { useAuth } from "@/features/auth/context/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,6 +18,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 
 export function UserDropdown() {
+  const pathname = usePathname();
   const { user } = useAuthStore();
   const router = useRouter();
   const { mutate: logout, isPending } = useLogout();
@@ -50,6 +51,22 @@ export function UserDropdown() {
             {user.email}
           </p>
         </DropdownMenuLabel>
+
+        <DropdownMenuSeparator />
+
+        {user.role === "ADMIN" && (
+          pathname.startsWith("/admin") ? (
+            <DropdownMenuItem onClick={() => router.push("/home")}>
+              <RefreshCcw className="mr-2 size-4" />
+              Trang người dùng
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onClick={() => router.push("/admin")}>
+              <RefreshCcw className="mr-2 size-4" />
+              Trang quản trị viên
+            </DropdownMenuItem>
+          )
+        )}
 
         <DropdownMenuSeparator />
 

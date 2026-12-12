@@ -27,8 +27,14 @@ export function LoginPage() {
 
   const onSubmit = (values: LoginPayload) => {
     mutate(values, {
-      onSuccess: () => {
-        router.push(`/home`);
+      onSuccess: (data) => {
+        const role = data.user.role;
+
+        if (role === "ADMIN") {
+          router.replace("/admin")
+        } else {
+          router.replace("/home");
+        }
       },
       onError: (error) => {
         const message = error instanceof ApiError ? error.message : "Đăng nhập thất bại";
