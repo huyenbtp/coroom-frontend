@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { PendingRoomListing } from "../admin.types";
+import { PendingRoomListing } from "../../admin.types";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,6 +1,6 @@
 import { Building2, Clock, HeartHandshake, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AdminStatItem } from "../admin.types";
+import { AdminStatItem } from "../../admin.types";
 import { Badge } from "@/components/ui/badge";
 
 interface AdminStatsGridProps {

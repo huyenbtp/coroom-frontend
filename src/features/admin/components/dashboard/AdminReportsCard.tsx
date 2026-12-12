@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { AdminReportItem } from "../admin.types";
+import { AdminReportItem } from "../../admin.types";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 
 interface AdminReportsCardProps {

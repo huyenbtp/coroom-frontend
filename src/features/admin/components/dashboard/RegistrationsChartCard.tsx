@@ -11,8 +11,8 @@ import {
   YAxis,
 } from "recharts";
 import { cn } from "@/lib/utils";
-import { MOCK_REGISTRATIONS_BY_RANGE } from "../admin.mock";
-import { RegistrationRange } from "../admin.types";
+import { MOCK_REGISTRATIONS_BY_RANGE } from "../../admin.mock";
+import { RegistrationRange } from "../../admin.types";
 
 const RANGE_OPTIONS: { value: RegistrationRange; label: string }[] = [
   { value: "7d", label: "7 ngày" },

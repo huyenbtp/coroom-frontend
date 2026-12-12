@@ -8,8 +8,8 @@ import {
   MOCK_ADMIN_STATS,
   MOCK_PENDING_LISTINGS,
   MOCK_USER_ROLES,
-} from "../admin.mock";
-import { PendingRoomListing } from "../admin.types";
+} from "../../admin.mock";
+import { PendingRoomListing } from "../../admin.types";
 import { AdminReportsCard } from "./AdminReportsCard";
 import { AdminStatsGrid } from "./AdminStatsGrid";
 import { PendingListingsCard } from "./PendingListingsCard";

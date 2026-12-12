@@ -1,7 +1,7 @@
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { UserRoleBreakdown } from "../admin.types";
+import { UserRoleBreakdown } from "../../admin.types";
 
 interface UserRolesChartCardProps {
   data: UserRoleBreakdown[];
