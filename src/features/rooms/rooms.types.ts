@@ -1,4 +1,46 @@
-import { LucideIcon } from "lucide-react";
+export const RoomType = {
+  BOARDING_HOUSE: "BOARDING_HOUSE",
+  APARTMENT: "APARTMENT",
+  DORMITORY: "DORMITORY",
+  WHOLE_HOUSE: "WHOLE_HOUSE",
+} as const;
+
+export type RoomType = (typeof RoomType)[keyof typeof RoomType];
+
+export const RoomApprovalStatus = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+
+export type RoomApprovalStatus =
+  (typeof RoomApprovalStatus)[keyof typeof RoomApprovalStatus];
+
+export const RoomStatus = {
+  PENDING: "PENDING",
+  ACTIVE: "ACTIVE",
+  HIDDEN: "HIDDEN",
+  REJECTED: "REJECTED",
+} as const;
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
+
+export const ModerationStatus = {
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+
+export type ModerationStatus =
+  (typeof ModerationStatus)[keyof typeof ModerationStatus];
+
+export const RoomSortBy = {
+  RELEVANCE: "relevance",
+  NEWEST: "newest",
+  PRICE_ASC: "price_asc",
+  PRICE_DESC: "price_desc",
+} as const;
+
+export type RoomSortBy = (typeof RoomSortBy)[keyof typeof RoomSortBy];
 
 export interface Room {
   id: string;
@@ -9,7 +51,9 @@ export interface Room {
   district: string;
   city: string;
   cover?: string;
+  approvalStatus?: RoomApprovalStatus;
   status?: RoomStatus;
+  isRented?: boolean;
   createdAt?: string;
   landlordName?: string;
   landlordAvatarUrl?: string;
@@ -25,7 +69,10 @@ export interface MyPost {
   district: string;
   city: string;
   cover?: string;
+  approvalStatus: RoomApprovalStatus;
   status: RoomStatus;
+  isRented: boolean;
+  rejectionReason?: string | null;
   createdAt: string;
   numberOfViews?: number;
   numberOfSaves?: number;
@@ -50,6 +97,7 @@ export type PaginatedMyPosts = {
 };
 
 export type RoomQuery = {
+  q?: string;
   type?: RoomType;
   city?: string;
   district?: string;
@@ -57,39 +105,21 @@ export type RoomQuery = {
   maxPrice?: number;
   minArea?: number;
   maxArea?: number;
+  approvalStatus?: RoomApprovalStatus;
   status?: RoomStatus;
   page?: number;
   limit?: number;
   sort?: RoomSortBy;
 };
 
-export const RoomType = {
-  BOARDING_HOUSE: "BOARDING_HOUSE",
-  APARTMENT: "APARTMENT",
-  DORMITORY: "DORMITORY",
-  WHOLE_HOUSE: "WHOLE_HOUSE",
-} as const;
-
-export type RoomType = (typeof RoomType)[keyof typeof RoomType];
-
-export const RoomStatus = {
-  PENDING: "PENDING",
-  APPROVED: "APPROVED",
-  REJECTED: "REJECTED",
-  RENTED: "RENTED",
-  HIDDEN: "HIDDEN",
-} as const;
-
-export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
-
-export const RoomSortBy = {
-  RELEVANCE: "relevance",
-  NEWEST: "newest",
-  PRICE_ASC: "price_asc",
-  PRICE_DESC: "price_desc",
-} as const;
-
-export type RoomSortBy = (typeof RoomSortBy)[keyof typeof RoomSortBy];
+export interface RoomModerationLog {
+  id: string;
+  roomId: string;
+  adminId: string;
+  status: ModerationStatus;
+  reason?: string | null;
+  createdAt: string;
+}
 
 export interface RoomDetail {
   id: string;
@@ -112,7 +142,9 @@ export interface RoomDetail {
   images?: RoomImage[];
   amenities?: Amenity[];
 
+  approvalStatus?: RoomApprovalStatus;
   status: RoomStatus;
+  isRented?: boolean;
   createdAt: string;
 
   isSaved?: boolean;
@@ -139,7 +171,11 @@ export interface MyPostDetail {
   images?: RoomImage[];
   amenities?: Amenity[];
 
+  approvalStatus: RoomApprovalStatus;
   status: RoomStatus;
+  isRented: boolean;
+  rejectionReason?: string | null;
+  moderationLogs?: RoomModerationLog[];
   createdAt: string;
 
   numberOfViews?: number;
@@ -181,7 +217,16 @@ export type CreateRoomInput = {
 export type UpdateRoomInput = Partial<CreateRoomInput>;
 
 export type UpdateRoomStatusInput = {
-  status: Exclude<RoomStatus, "PENDING">;
+  status: Extract<RoomStatus, "ACTIVE" | "HIDDEN">;
+};
+
+export type UpdateRoomRentedInput = {
+  isRented: boolean;
+};
+
+export type ModerateRoomInput = {
+  status: ModerationStatus;
+  reason?: string;
 };
 
 export type DeleteRoomResponse = {

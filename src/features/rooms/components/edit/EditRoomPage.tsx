@@ -139,7 +139,7 @@ export default function EditRoomPage() {
           }
         }}
         message="Cập nhật tin thành công"
-        description="Các thay đổi cho tin đăng của bạn đã được lưu lại."
+        description="Các thay đổi cho tin đăng của bạn đã được lưu lại. Tin đăng đã chuyển sang trạng thái Chờ duyệt để quản trị viên kiểm duyệt lại."
         confirmText="Xem chi tiết tin"
         onConfirm={handleNavigateBack}
       />

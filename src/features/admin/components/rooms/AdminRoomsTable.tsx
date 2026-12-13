@@ -6,11 +6,8 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  MapPin,
   RefreshCw,
-  Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -29,58 +26,22 @@ import {
 } from "@/components/ui/table";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { cn } from "@/lib/utils";
-import type { PaginationMeta, RoomStatus, RoomType } from "@/features/rooms/rooms.types";
-import type { AdminRoomItem, AdminUser } from "../../admin.types";
-import { getPostStatusBadge } from "@/features/rooms/components/listing/MyPostCard";
+import {
+  RoomApprovalStatus,
+  type PaginationMeta,
+} from "@/features/rooms/rooms.types";
+import type { AdminRoomItem } from "../../admin.types";
+import {
+  getApprovalStatusBadge,
+  getPostStatusBadge,
+} from "@/features/rooms/components/listing/MyPostCard";
 import { useRouter } from "next/navigation";
-
-export const ADMIN_ROOM_STATUS_META: Record<
-  RoomStatus,
-  { label: string; className: string }
-> = {
-  PENDING: {
-    label: "Chờ duyệt",
-    className: "bg-secondary text-primary",
-  },
-  APPROVED: {
-    label: "Đang hiển thị",
-    className: "bg-success text-success-foreground",
-  },
-  REJECTED: {
-    label: "Bị từ chối",
-    className: "bg-destructive text-destructive-foreground",
-  },
-  RENTED: {
-    label: "Đã cho thuê",
-    className: "bg-accent text-primary",
-  },
-  HIDDEN: {
-    label: "Đã ẩn",
-    className: "bg-muted text-accent-foreground",
-  },
-};
-
-export const ADMIN_ROOM_TYPE_LABELS: Record<RoomType, string> = {
-  BOARDING_HOUSE: "Phòng trọ",
-  APARTMENT: "Căn hộ",
-  DORMITORY: "Ký túc xá",
-  WHOLE_HOUSE: "Nhà nguyên căn",
-};
+import { getRoomTypeLabel } from "@/features/rooms/components/listing/RoomsFilter";
 
 function formatPrice(price: number | string): string {
   const numeric = typeof price === "string" ? Number(price) : price;
   if (!Number.isFinite(numeric)) return "—";
   return `${numeric.toLocaleString("vi-VN")}đ`;
-}
-
-function getInitials(name?: string): string {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(-2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 }
 
 function buildPageNumbers(current: number, totalPages: number): (number | "...")[] {
@@ -103,7 +64,6 @@ function buildPageNumbers(current: number, totalPages: number): (number | "...")
 interface AdminRoomsTableProps {
   rooms: AdminRoomItem[];
   meta?: PaginationMeta;
-  usersById: Record<string, AdminUser>;
   isLoading: boolean;
   isFetching: boolean;
   isError: boolean;
@@ -120,7 +80,6 @@ interface AdminRoomsTableProps {
 export function AdminRoomsTable({
   rooms,
   meta,
-  usersById,
   isLoading,
   isFetching,
   isError,
@@ -223,7 +182,6 @@ export function AdminRoomsTable({
 
         <TableBody>
           {rooms.map((room) => {
-            const poster = usersById[room.landlordId];
             const areaLocation = [room.district, room.city]
               .filter(Boolean)
               .join(", ");
@@ -250,7 +208,7 @@ export function AdminRoomsTable({
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       <span className="rounded-md bg-muted px-1.5 py-0.5 font-semibold">
-                        {ADMIN_ROOM_TYPE_LABELS[room.type] ?? room.type}
+                        {getRoomTypeLabel(room.type) ?? room.type}
                       </span>
                       <p className="font-bold">
                         {formatPrice(room.price)}
@@ -274,26 +232,32 @@ export function AdminRoomsTable({
                 <TableCell className="py-3.5 align-top">
                   <div className="flex items-center gap-2.5">
                     <UserAvatar
-                      src={poster?.avatarUrl || ""}
-                      fallback={getInitials(poster?.fullName)}
+                      src={room.landlord?.avatarUrl || ""}
+                      fallback={room.landlord?.fullName || "Chủ trọ"}
                       classname="size-8 shrink-0"
                     />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">
-                        {poster?.fullName || "Chủ trọ"}
+                        {room.landlord?.fullName || "Chủ trọ"}
                       </p>
                       <p
                         className="truncate text-xs text-muted-foreground"
-                        title={poster?.email || room.landlordId}
+                        title={room.landlord?.email || "landlord@example.com"}
                       >
-                        {poster?.email || `${room.landlordId.slice(0, 8)}…`}
+                        {room.landlord?.email || "landlord@example.com"}
                       </p>
                     </div>
                   </div>
                 </TableCell>
 
                 <TableCell className="py-3.5 align-top">
-                  {getPostStatusBadge(room.status)}
+                  <div className="flex flex-col items-start gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {getApprovalStatusBadge(room.approvalStatus)}
+                      {room.approvalStatus === RoomApprovalStatus.APPROVED &&
+                        getPostStatusBadge(room.status)}
+                    </div>
+                  </div>
                 </TableCell>
 
                 <TableCell className="pr-0 py-3.5 text-right align-top text-sm text-accent-foreground">
@@ -315,7 +279,7 @@ export function AdminRoomsTable({
             </strong>{" "}
             trên tổng số{" "}
             <strong className="text-foreground">{total}</strong> tin đăng
-          </span> |
+          </span>
 
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">Mỗi trang:</span>

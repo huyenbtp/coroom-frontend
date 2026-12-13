@@ -1,13 +1,14 @@
 import axios from "@/lib/api/axios";
+import type { ModerateRoomInput } from "@/features/rooms/rooms.types";
 import type {
+  AdminRoomDetail,
+  AdminRoomItem,
   AdminRoomQuery,
   AdminUser,
+  AdminUserQuery,
   PaginatedAdminRooms,
+  PaginatedAdminUsers,
 } from "./admin.types";
-
-export type AdminRoomApiParams = Omit<AdminRoomQuery, "q" | "amenityIds"> & {
-  amenityIds?: string;
-};
 
 /**
  * Chỉ gửi các query param hợp lệ với QueryRoomDto ở backend
@@ -18,6 +19,7 @@ export function buildAdminRoomApiParams(
 ): Record<string, string | number | boolean> {
   const params: Record<string, string | number | boolean> = {};
 
+  if (query.q?.trim()) params.q = query.q.trim();
   if (query.landlordId) params.landlordId = query.landlordId;
   if (query.type) params.type = query.type;
   if (query.city?.trim()) params.city = query.city.trim();
@@ -32,10 +34,28 @@ export function buildAdminRoomApiParams(
   if (query.amenityIds && query.amenityIds.length > 0) {
     params.amenityIds = query.amenityIds.join(",");
   }
+  if (query.approvalStatus) params.approvalStatus = query.approvalStatus;
   if (query.status) params.status = query.status;
   if (query.page !== undefined) params.page = query.page;
   if (query.limit !== undefined) params.limit = Math.min(query.limit, 20);
   if (query.sort) params.sort = query.sort;
+
+  return params;
+}
+
+/**
+ * Chỉ gửi các query param hợp lệ với QueryUserDto ở backend.
+ */
+export function buildAdminUserApiParams(
+  query?: AdminUserQuery,
+): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  if (!query) return params;
+
+  if (query.q?.trim()) params.q = query.q.trim();
+  if (query.role) params.role = query.role;
+  if (query.page !== undefined) params.page = query.page;
+  if (query.limit !== undefined) params.limit = Math.min(query.limit, 100);
 
   return params;
 }
@@ -46,8 +66,19 @@ const adminApi = {
       params: buildAdminRoomApiParams(query),
     }),
 
-  getUsers: () =>
-    axios.get<AdminUser[], AdminUser[]>("/users"),
+  getRoomDetail: (id: string) =>
+    axios.get<AdminRoomDetail, AdminRoomDetail>(`/rooms/admin/${id}`),
+
+  moderateRoom: (id: string, payload: ModerateRoomInput) =>
+    axios.patch<AdminRoomItem, AdminRoomItem>(`/rooms/${id}/moderate`, payload),
+
+  getUsers: (query?: AdminUserQuery) =>
+    axios.get<PaginatedAdminUsers, PaginatedAdminUsers>("/users", {
+      params: buildAdminUserApiParams(query),
+    }),
+
+  getUserById: (id: string) =>
+    axios.get<AdminUser, AdminUser>(`/users/${id}`),
 };
 
 export default adminApi;

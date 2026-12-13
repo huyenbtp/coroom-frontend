@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Search,
   SlidersHorizontal,
   X,
@@ -21,6 +23,7 @@ import Combobox from "@/components/shared/Combobox";
 import { updateQueryParams } from "@/lib/utils";
 import { useAmenities } from "@/features/rooms/hooks/useAmenities";
 import {
+  RoomApprovalStatus,
   RoomSortBy,
   RoomStatus,
   RoomType,
@@ -30,17 +33,18 @@ import type {
   AdminRoomQuery,
   AdminUser,
 } from "../../admin.types";
-import { useAdminRooms, useAdminUsers } from "../../hooks/useAdminRooms";
+import {
+  useAdminRooms,
+  useAdminUsers,
+} from "../../hooks/useAdminRooms";
 import {
   AdminRoomsFilterDialog,
   ROOM_SORT_OPTIONS,
 } from "./AdminRoomsFilterDialog";
-import {
-  ADMIN_ROOM_STATUS_META,
-  ADMIN_ROOM_TYPE_LABELS,
-  AdminRoomsTable,
-} from "./AdminRoomsTable";
+import { AdminRoomsTable } from "./AdminRoomsTable";
 import { POST_STATUS_OPTIONS } from "@/features/rooms/components/listing/MyPostsFilter";
+import { getApprovalStatusLabel, getPostStatusLabel } from "@/features/rooms/components/listing/MyPostCard";
+import { getRoomTypeLabel } from "@/features/rooms/components/listing/RoomsFilter";
 
 const toNumber = (value: string | null): number | undefined => {
   if (!value) return undefined;
@@ -66,9 +70,9 @@ function parseAdminRoomQuery(params: URLSearchParams): AdminRoomQuery {
   const rawAmenities = params.get("amenityIds");
   const amenityIds = rawAmenities
     ? rawAmenities
-        .split(",")
-        .map((id) => id.trim())
-        .filter(Boolean)
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
     : undefined;
 
   const rawPage = toNumber(params.get("page"));
@@ -76,6 +80,10 @@ function parseAdminRoomQuery(params: URLSearchParams): AdminRoomQuery {
 
   return {
     q: params.get("q")?.trim() || undefined,
+    approvalStatus: toEnum(
+      params.get("approvalStatus"),
+      Object.values(RoomApprovalStatus),
+    ),
     status: toEnum(params.get("status"), Object.values(RoomStatus)),
     landlordId: params.get("landlordId")?.trim() || undefined,
     type: toEnum(params.get("type"), Object.values(RoomType)),
@@ -100,6 +108,7 @@ function parseAdminRoomQuery(params: URLSearchParams): AdminRoomQuery {
 
 function countRoomDialogFilters(values: AdminRoomFilterValues): number {
   let count = 0;
+  if (values.approvalStatus) count++;
   if (values.type) count++;
   if (values.city) count++;
   if (values.district) count++;
@@ -126,7 +135,7 @@ export function AdminRoomsPage() {
   const [draftKeyword, setDraftKeyword] = useState<string | null>(null);
   const keywordInput = draftKeyword ?? (query.q ?? "");
 
-  // Debounce tìm kiếm từ khóa
+  // Debounce tìm kiếm từ khóa gửi lên server
   useEffect(() => {
     if (draftKeyword === null) return;
     const trimmed = draftKeyword.trim();
@@ -147,8 +156,37 @@ export function AdminRoomsPage() {
     return () => clearTimeout(timer);
   }, [draftKeyword, query.q, router, searchParams]);
 
-  const { usersById, landlords, isLoading: isLoadingUsers } = useAdminUsers();
-  const { data: amenities = [] } = useAmenities();
+  // Tìm kiếm và phân trang danh sách chủ trọ từ server cho bộ lọc Người đăng
+  const [landlordSearch, setLandlordSearch] = useState("");
+  const [debouncedLandlordSearch, setDebouncedLandlordSearch] = useState("");
+  const [landlordPage, setLandlordPage] = useState(1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedLandlordSearch(landlordSearch.trim());
+      setLandlordPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [landlordSearch]);
+
+  const {
+    data: landlordsPage,
+    isLoading: isLoadingLandlords,
+    isFetching: isFetchingLandlords,
+  } = useAdminUsers({
+    role: "LANDLORD",
+    q: debouncedLandlordSearch || undefined,
+    page: landlordPage,
+    limit: 10,
+  });
+
+  const landlords = useMemo(
+    () => landlordsPage?.data ?? [],
+    [landlordsPage?.data],
+  );
+  const landlordsMeta = landlordsPage?.meta;
+
+  // Lấy danh sách phòng phân trang trực tiếp từ server
   const {
     data,
     isLoading,
@@ -156,7 +194,22 @@ export function AdminRoomsPage() {
     isError,
     error,
     refetch,
-  } = useAdminRooms(query, usersById);
+  } = useAdminRooms(query);
+
+  const rooms = useMemo(() => data?.data ?? [], [data?.data]);
+  const total = data?.meta.total ?? 0;
+
+  const [pickedLandlord, setPickedLandlord] = useState<AdminUser | null>(null);
+
+  const selectedLandlord = useMemo(() => {
+    if (!query.landlordId) return undefined;
+    return (
+      landlords.find((u) => u.id === query.landlordId) ??
+      (pickedLandlord?.id === query.landlordId ? pickedLandlord : undefined)
+    );
+  }, [query.landlordId, landlords, pickedLandlord]);
+
+  const { data: amenities = [] } = useAmenities();
 
   const amenitiesById = useMemo(() => {
     const map: Record<string, string> = {};
@@ -166,6 +219,7 @@ export function AdminRoomsPage() {
 
   const dialogFilterValues: AdminRoomFilterValues = useMemo(
     () => ({
+      approvalStatus: query.approvalStatus,
       type: query.type,
       city: query.city,
       district: query.district,
@@ -206,6 +260,9 @@ export function AdminRoomsPage() {
   };
 
   const handleLandlordChange = (value: string | null) => {
+    setPickedLandlord(
+      value ? landlords.find((u) => u.id === value) ?? null : null,
+    );
     updateUrl({
       landlordId: value || null,
       page: 1,
@@ -214,6 +271,7 @@ export function AdminRoomsPage() {
 
   const handleApplyDialogFilters = (next: AdminRoomFilterValues) => {
     updateUrl({
+      approvalStatus: next.approvalStatus ?? null,
       type: next.type ?? null,
       city: next.city ?? null,
       district: next.district ?? null,
@@ -236,6 +294,10 @@ export function AdminRoomsPage() {
 
   const handleResetAllFilters = () => {
     setDraftKeyword(null);
+    setLandlordSearch("");
+    setDebouncedLandlordSearch("");
+    setLandlordPage(1);
+    setPickedLandlord(null);
     router.push("/admin/rooms");
   };
 
@@ -252,25 +314,34 @@ export function AdminRoomsPage() {
         },
       });
     }
+    if (query.approvalStatus) {
+      chips.push({
+        key: "approvalStatus",
+        label: `Kiểm duyệt: ${getApprovalStatusLabel(query.approvalStatus)}`,
+        onRemove: () => updateUrl({ approvalStatus: null, page: 1 }),
+      });
+    }
     if (query.status) {
       chips.push({
         key: "status",
-        label: `Trạng thái: ${ADMIN_ROOM_STATUS_META[query.status].label}`,
+        label: `Trạng thái: ${getPostStatusLabel(query.status)}`,
         onRemove: () => updateUrl({ status: null, page: 1 }),
       });
     }
     if (query.landlordId) {
-      const poster = usersById[query.landlordId];
       chips.push({
         key: "landlordId",
-        label: `Người đăng: ${poster?.fullName ?? query.landlordId.slice(0, 8)}`,
-        onRemove: () => updateUrl({ landlordId: null, page: 1 }),
+        label: `Người đăng: ${selectedLandlord?.fullName || "Chủ trọ"}`,
+        onRemove: () => {
+          setPickedLandlord(null);
+          updateUrl({ landlordId: null, page: 1 });
+        },
       });
     }
     if (query.type) {
       chips.push({
         key: "type",
-        label: `Loại: ${ADMIN_ROOM_TYPE_LABELS[query.type]}`,
+        label: `Loại: ${getRoomTypeLabel(query.type)}`,
         onRemove: () => updateUrl({ type: null, page: 1 }),
       });
     }
@@ -360,10 +431,7 @@ export function AdminRoomsPage() {
     }
 
     return chips;
-  }, [query, usersById, amenitiesById, updateUrl]);
-
-  const rooms = data?.data ?? [];
-  const total = data?.meta.total ?? 0;
+  }, [query, selectedLandlord, amenitiesById, updateUrl]);
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -383,14 +451,14 @@ export function AdminRoomsPage() {
       </div>
 
       {/* Main Card */}
-      <div className="rounded-[28px] sm:border border-border-soft bg-card  sm:p-6">
+      <div className="rounded-[28px] sm:border border-border-soft bg-card sm:p-6">
         {/* Search & Filter Toolbar */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1fr_200px_240px_auto]">
           {/* Từ khóa */}
           <div className="relative flex items-center">
             <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
             <Input
-              placeholder="Tìm theo mã tin đăng, tiêu đề, địa chỉ"
+              placeholder="Tìm theo tiêu đề, địa chỉ..."
               value={keywordInput}
               onChange={(e) => setDraftKeyword(e.target.value)}
               onKeyDown={(e) => {
@@ -434,17 +502,27 @@ export function AdminRoomsPage() {
             </SelectContent>
           </Select>
 
-          {/* Người đăng */}
+          {/* Người đăng (tìm kiếm & phân trang từ server) */}
           <Combobox<AdminUser>
             items={landlords}
             selectedValue={query.landlordId ?? null}
+            selectedLabel={
+              query.landlordId
+                ? selectedLandlord?.fullName || selectedLandlord?.email || "Chủ trọ"
+                : undefined
+            }
             onChange={handleLandlordChange}
             getLabel={(u) => u.fullName || u.email}
             getValue={(u) => u.id}
             placeholder={
-              isLoadingUsers ? "Đang tải người đăng..." : "Tất cả người đăng"
+              isLoadingLandlords ? "Đang tải người đăng..." : "Tất cả người đăng"
             }
+            searchPlaceholder="Tìm theo tên, email, SĐT..."
             emptyText="Không tìm thấy người đăng."
+            searchValue={landlordSearch}
+            onSearchChange={setLandlordSearch}
+            shouldFilter={false}
+            isLoading={isLoadingLandlords || isFetchingLandlords}
             allowNull
             nullLabel="Tất cả người đăng"
             variant="outline"
@@ -460,6 +538,46 @@ export function AdminRoomsPage() {
                 {isSelected && <Check className="size-4 shrink-0 text-primary" />}
               </div>
             )}
+            footer={
+              landlordsMeta && landlordsMeta.totalPages > 1 ? (
+                <div className="flex items-center justify-between border-t border-border-soft px-2.5 py-2 text-xs text-muted-foreground">
+                  <span>
+                    Trang {landlordsMeta.page}/{landlordsMeta.totalPages}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={landlordPage <= 1 || isFetchingLandlords}
+                      onClick={() =>
+                        setLandlordPage((p) => Math.max(1, p - 1))
+                      }
+                      aria-label="Trang người đăng trước"
+                    >
+                      <ChevronLeft className="size-3.5" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={
+                        landlordPage >= landlordsMeta.totalPages ||
+                        isFetchingLandlords
+                      }
+                      onClick={() =>
+                        setLandlordPage((p) =>
+                          Math.min(landlordsMeta.totalPages, p + 1),
+                        )
+                      }
+                      aria-label="Trang người đăng sau"
+                    >
+                      <ChevronRight className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ) : undefined
+            }
           />
 
           {/* Bộ lọc phòng (mở dialog) */}
@@ -513,7 +631,6 @@ export function AdminRoomsPage() {
           <AdminRoomsTable
             rooms={rooms}
             meta={data?.meta}
-            usersById={usersById}
             isLoading={isLoading}
             isFetching={isFetching}
             isError={isError}

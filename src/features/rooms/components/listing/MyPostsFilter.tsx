@@ -1,16 +1,25 @@
-
 import { Button } from "@/components/ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
 import { updateQueryParams } from "@/lib/utils";
 import { cn } from "cn";
+import { RoomApprovalStatus, RoomStatus } from "../../rooms.types";
 
-export const POST_STATUS_OPTIONS = [
-  { label: "Tất cả", value: "all", },
-  { label: "Chờ duyệt", value: "PENDING", },
-  { label: "Đang hiển thị", value: "APPROVED", },
-  { label: "Bị từ chối", value: "REJECTED", },
-  { label: "Đã cho thuê", value: "RENTED", },
-  { label: "Đã ẩn", value: "HIDDEN", },
+export const POST_STATUS_OPTIONS: { label: string; value: "all" | RoomStatus }[] = [
+  { label: "Tất cả", value: "all" },
+  { label: "Chờ duyệt", value: RoomStatus.PENDING },
+  { label: "Đang hiển thị", value: RoomStatus.ACTIVE },
+  { label: "Đang ẩn", value: RoomStatus.HIDDEN },
+  { label: "Bị từ chối", value: RoomStatus.REJECTED },
+];
+
+export const APPROVAL_STATUS_OPTIONS: {
+  label: string;
+  value: "all" | RoomApprovalStatus;
+}[] = [
+  { label: "Tất cả trạng thái duyệt", value: "all" },
+  { label: "Chờ duyệt", value: RoomApprovalStatus.PENDING },
+  { label: "Đã duyệt", value: RoomApprovalStatus.APPROVED },
+  { label: "Từ chối", value: RoomApprovalStatus.REJECTED },
 ];
 
 export default function MyPostsFilter() {
@@ -25,7 +34,7 @@ export default function MyPostsFilter() {
       page: 1,
     });
     router.push(`?${newQuery}`);
-  }
+  };
 
   return (
     <>

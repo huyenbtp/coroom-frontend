@@ -49,34 +49,54 @@ export interface AdminUser {
   updatedAt?: string;
 }
 
+export interface AdminUserQuery {
+  q?: string;
+  role?: "ADMIN" | "LANDLORD" | "SEEKER";
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedAdminUsers {
+  data: AdminUser[];
+  meta: PaginationMeta;
+}
+
 import type {
   PaginationMeta,
+  RoomApprovalStatus,
+  RoomModerationLog,
   RoomSortBy,
   RoomStatus,
   RoomType,
+  Amenity,
 } from "@/features/rooms/rooms.types";
 
 export interface AdminRoomItem {
   id: string;
   landlordId: string;
+  landlord?: {
+    fullName: string;
+    email?: string;
+    avatarUrl?: string;
+  };
   title: string;
   type: RoomType;
-  description?: string | null;
   price: number | string;
   area: number;
   address: string;
   ward?: string | null;
   district?: string | null;
   city: string;
-  latitude?: number | null;
-  longitude?: number | null;
-  maxOccupants: number;
-  allowSmoking: boolean;
-  allowPets: boolean;
+  approvalStatus: RoomApprovalStatus;
   status: RoomStatus;
-  rejectionReason?: string | null;
+  isRented: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AdminRoomDetail extends AdminRoomItem {
+  amenities?: Amenity[];
+  moderationLogs?: RoomModerationLog[];
 }
 
 export interface PaginatedAdminRooms {
@@ -86,6 +106,7 @@ export interface PaginatedAdminRooms {
 
 export interface AdminRoomFilterValues {
   type?: RoomType;
+  approvalStatus?: RoomApprovalStatus;
   city?: string;
   district?: string;
   minPrice?: number;

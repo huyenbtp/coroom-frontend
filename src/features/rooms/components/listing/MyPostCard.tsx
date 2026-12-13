@@ -3,7 +3,12 @@ import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MyPost, RoomStatus } from "@/features/rooms/rooms.types";
+import {
+  MyPost,
+  RoomApprovalStatus,
+  RoomStatus,
+} from "@/features/rooms/rooms.types";
+import { useUpdateRoomStatus } from "@/features/rooms/hooks/useRoomMutations";
 import { cn } from "cn";
 import dayjs from "dayjs";
 import { MapPin, MoreVertical } from "lucide-react";
@@ -13,17 +18,33 @@ interface MyPostCardProps {
   data: MyPost;
 }
 
-const POST_STATUS_COLORS: Record<RoomStatus, string> = {
+export const POST_STATUS_COLORS: Record<RoomStatus, string> = {
   PENDING: "text-primary bg-secondary",
-  APPROVED: "text-success-foreground bg-success",
+  ACTIVE: "text-success-foreground bg-success",
+  HIDDEN: "text-accent-foreground bg-muted",
   REJECTED: "text-destructive-foreground bg-destructive",
-  RENTED: "text-primary bg-accent",
-  HIDDEN: "text-accent-foreground bg-accent",
 };
 
-export const getPostStatusLabel = (status: RoomStatus) => POST_STATUS_OPTIONS.find(
-  (option) => option.value === status
-)?.label;
+export const APPROVAL_STATUS_META: Record<
+  RoomApprovalStatus,
+  { label: string; className: string }
+> = {
+  PENDING: {
+    label: "Chờ duyệt",
+    className: "text-primary bg-secondary",
+  },
+  APPROVED: {
+    label: "Đã duyệt",
+    className: "text-success-foreground bg-success",
+  },
+  REJECTED: {
+    label: "Từ chối",
+    className: "text-destructive-foreground bg-destructive",
+  },
+};
+
+export const getPostStatusLabel = (status: RoomStatus) =>
+  POST_STATUS_OPTIONS.find((option) => option.value === status)?.label;
 
 export const getPostStatusBadge = (status: RoomStatus) => {
   const label = getPostStatusLabel(status);
@@ -40,22 +61,55 @@ export const getPostStatusBadge = (status: RoomStatus) => {
   );
 };
 
+export const getApprovalStatusLabel = (approvalStatus: RoomApprovalStatus) =>
+  APPROVAL_STATUS_META[approvalStatus]?.label ?? "Không xác định";
+
+export const getApprovalStatusBadge = (approvalStatus: RoomApprovalStatus) => {
+  const meta = APPROVAL_STATUS_META[approvalStatus];
+
+  return (
+    <Badge
+      className={cn(
+        meta?.className ?? "bg-muted text-foreground",
+        "font-bold"
+      )}
+    >
+      {meta?.label ?? "Không xác định"}
+    </Badge>
+  );
+};
+
+export const getRentedStatusBadge = (isRented: boolean) => (
+  <Badge
+    className={cn(
+      "font-bold",
+      isRented
+        ? "bg-accent text-primary"
+        : "border border-border-soft bg-card text-accent-foreground"
+    )}
+  >
+    {isRented ? "Đã thuê" : "Còn trống"}
+  </Badge>
+);
+
 export default function MyPostCard({
   data,
 }: MyPostCardProps) {
   const router = useRouter();
+  const { mutate: updateRoomStatus, isPending: isUpdatingStatus } =
+    useUpdateRoomStatus();
 
   const handleMore = () => {
-    //TODO: logic more
-  }
+    router.push(`my-posts/${data.id}`);
+  };
 
   const handleViewDetail = () => {
-    router.push(`my-posts/${data.id}`)
-  }
+    router.push(`my-posts/${data.id}`);
+  };
 
   const handleEdit = () => {
-    router.push(`my-posts/${data.id}/edit`)
-  }
+    router.push(`my-posts/${data.id}/edit`);
+  };
 
   return (
     <Card
@@ -76,8 +130,11 @@ export default function MyPostCard({
           className="h-40 object-cover w-full"
         />
         <div className="p-4 text-xs">
-          <div className="flex justify-between items-center">
-            {getPostStatusBadge(data.status)}
+          <div className="flex flex-wrap justify-between items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {getPostStatusBadge(data.status)}
+              {getRentedStatusBadge(Boolean(data.isRented))}
+            </div>
 
             <p className="flex items-center gap-1.5 text-muted-foreground">
               Ngày đăng: {dayjs(data.createdAt).format("DD/MM/YYYY")}
@@ -90,7 +147,7 @@ export default function MyPostCard({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm">
-              {data.price.toLocaleString("vi-VN")}đ
+              {Number(data.price).toLocaleString("vi-VN")}đ
               <span className="font-medium text-muted-foreground text-xs">
                 /tháng
               </span>
@@ -140,36 +197,14 @@ export default function MyPostCard({
               Chỉnh sửa
             </Button>
 
-            {data.status === "REJECTED" ? (
-              <Button
-                className="h-auto flex-1 p-3 rounded-md"
-              >
-                Gửi lại
-              </Button>
-            ) : data.status === "HIDDEN" ? (
-              <Button
-                className="h-auto flex-1 p-3 rounded-md"
-              >
-                Hiện tin
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                className="h-auto flex-1 p-3 rounded-md"
-                onClick={handleViewDetail}
-              >
-                Xem tin
-              </Button>
-            )}
+            <Button
+              variant="secondary"
+              className="h-auto flex-1 p-3 rounded-md"
+              onClick={handleViewDetail}
+            >
+              Xem tin
+            </Button>
           </div>
-
-          {/*
-          data.status === "REJECTED" && (
-            <div className="mt-2 rounded-md bg-error text-error-foreground font-semibold px-4 py-3">
-              Lý do: 
-            </div>
-          )
-            */}
         </div>
       </CardContent>
     </Card>

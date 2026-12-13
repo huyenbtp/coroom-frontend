@@ -794,15 +794,19 @@ export default function CreateEditRoomForm({
                   <strong className="font-semibold text-foreground">
                     Lưu thay đổi
                   </strong>
-                  .
-                </span>
-              ) : (
-                <span>
-                  Sau khi gửi, tin đăng sẽ ở trạng thái{" "}
+                  , tin đăng sẽ chuyển về trạng thái{" "}
                   <strong className="font-semibold text-foreground">
                     Chờ duyệt
                   </strong>{" "}
-                  trước khi hiển thị công khai tới người tìm phòng.
+                  để quản trị viên kiểm duyệt lại trước khi hiển thị công khai.
+                </span>
+              ) : (
+                <span>
+                  Vui lòng kiểm tra kỹ các thông tin trước khi bấm{" "}
+                  <strong className="font-semibold text-foreground">
+                    Lưu thay đổi.{" "}
+                  </strong>
+                  Sau khi gửi, tin đăng sẽ được quản trị viên kiểm duyệt trước khi hiển thị công khai.
                 </span>
               )}
             </div>

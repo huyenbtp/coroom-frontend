@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRooms, useMyRooms } from "./useRooms";
 import {
+  RoomApprovalStatus,
   RoomSortBy,
   RoomStatus,
   RoomType,
@@ -31,6 +32,7 @@ const toEnum = <T extends string>(
 
 export function parseRoomQuery(params: URLSearchParams): RoomQuery {
   return {
+    q: toText(params.get("q")),
     type: toEnum(params.get("type"), Object.values(RoomType)),
     city: toText(params.get("city")),
     district: toText(params.get("district")),
@@ -38,6 +40,10 @@ export function parseRoomQuery(params: URLSearchParams): RoomQuery {
     maxPrice: toNumber(params.get("maxPrice")),
     minArea: toNumber(params.get("minArea")),
     maxArea: toNumber(params.get("maxArea")),
+    approvalStatus: toEnum(
+      params.get("approvalStatus"),
+      Object.values(RoomApprovalStatus),
+    ),
     status: toEnum(params.get("status"), Object.values(RoomStatus)),
     page: toNumber(params.get("page")) ?? 1,
     limit: toNumber(params.get("limit")) ?? 10,

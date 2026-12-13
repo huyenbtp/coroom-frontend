@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -23,8 +22,21 @@ import {
 import { cn } from "@/lib/utils";
 import { AMENITY_ICONS } from "@/lib/amenity-icon";
 import { useAmenities } from "@/features/rooms/hooks/useAmenities";
-import { RoomSortBy, RoomType } from "@/features/rooms/rooms.types";
+import {
+  RoomApprovalStatus,
+  RoomSortBy,
+  RoomType,
+} from "@/features/rooms/rooms.types";
 import type { AdminRoomFilterValues } from "../../admin.types";
+
+export const ROOM_APPROVAL_OPTIONS: {
+  label: string;
+  value: RoomApprovalStatus;
+}[] = [
+  { label: "Chờ duyệt", value: RoomApprovalStatus.PENDING },
+  { label: "Đã duyệt", value: RoomApprovalStatus.APPROVED },
+  { label: "Từ chối", value: RoomApprovalStatus.REJECTED },
+];
 
 export const ROOM_TYPE_OPTIONS: { label: string; value: RoomType }[] = [
   { label: "Phòng trọ", value: RoomType.BOARDING_HOUSE },
@@ -113,6 +125,9 @@ function AdminRoomsFilterDialogContent({
   const { data: amenities = [] } = useAmenities();
 
   const [type, setType] = useState<RoomType | undefined>(values.type);
+  const [approvalStatus, setApprovalStatus] = useState<
+    RoomApprovalStatus | undefined
+  >(values.approvalStatus);
   const [city, setCity] = useState(values.city ?? "");
   const [district, setDistrict] = useState(values.district ?? "");
   const [minPrice, setMinPrice] = useState(
@@ -152,6 +167,7 @@ function AdminRoomsFilterDialogContent({
 
   const handleReset = () => {
     setType(undefined);
+    setApprovalStatus(undefined);
     setCity("");
     setDistrict("");
     setMinPrice("");
@@ -199,6 +215,7 @@ function AdminRoomsFilterDialogContent({
     setError(null);
     onApply({
       type,
+      approvalStatus,
       city: city.trim() || undefined,
       district: district.trim() || undefined,
       minPrice: parsedMinPrice,
@@ -229,6 +246,46 @@ function AdminRoomsFilterDialogContent({
               {error}
             </div>
           )}
+
+          {/* Trạng thái duyệt */}
+          <div className="space-y-2">
+            <Label className="text-sm font-bold text-foreground">
+              Trạng thái duyệt
+            </Label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setApprovalStatus(undefined)}
+                className={cn(
+                  "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                  !approvalStatus
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border-soft bg-card text-foreground hover:bg-muted",
+                )}
+              >
+                Tất cả
+              </button>
+              {ROOM_APPROVAL_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() =>
+                    setApprovalStatus(
+                      approvalStatus === opt.value ? undefined : opt.value,
+                    )
+                  }
+                  className={cn(
+                    "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                    approvalStatus === opt.value
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border-soft bg-card text-foreground hover:bg-muted",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Loại phòng */}
           <div className="space-y-2">

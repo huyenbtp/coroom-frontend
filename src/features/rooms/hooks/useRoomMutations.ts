@@ -6,6 +6,7 @@ import { roomKeys } from "./useRooms";
 import type {
   CreateRoomInput,
   UpdateRoomInput,
+  UpdateRoomRentedInput,
   UpdateRoomStatusInput,
 } from "../rooms.types";
 
@@ -43,6 +44,23 @@ export function useUpdateRoomStatus() {
       id: string;
       input: UpdateRoomStatusInput;
     }) => roomApi.updateStatus(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: roomKeys.all });
+    },
+  });
+}
+
+export function useUpdateRoomRented() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: UpdateRoomRentedInput;
+    }) => roomApi.updateRented(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: roomKeys.all });
     },

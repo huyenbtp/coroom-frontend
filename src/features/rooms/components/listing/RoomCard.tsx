@@ -25,10 +25,10 @@ export default function RoomCard({
     e.stopPropagation();
 
     if (!isAuthenticated) {
-      router.push("/login")
+      router.push("/login");
     }
     //TODO: logic lưu phòng
-  }
+  };
 
   if (size === "sm") return (
     <Card
@@ -60,7 +60,7 @@ export default function RoomCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 
   if (size === "md") return (
     <Card
@@ -71,7 +71,7 @@ export default function RoomCard({
         <Button
           variant="ghost"
           onClick={handleSave}
-          className="absolute top-2 right-2 rounded-full h-10 w-10"
+          className="absolute top-2 right-2 z-10 rounded-full h-10 w-10"
         >
           <Heart
             className={cn(
@@ -171,5 +171,5 @@ export default function RoomCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

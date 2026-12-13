@@ -4,12 +4,22 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface Props {
   src?: string;
-  fallback: string;
+  fallback?: string;
   onClick?: () => void;
   classname?: string;
 }
 
-export function UserAvatar({ src, fallback, onClick, classname = "" }: Props) {
+function getInitials(name?: string): string {
+  if (!name) return "?";
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(-2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+export function UserAvatar({ src, fallback = "coroom", onClick, classname = "" }: Props) {
   return (
     <Avatar
       className={classname}
@@ -17,7 +27,7 @@ export function UserAvatar({ src, fallback, onClick, classname = "" }: Props) {
     >
       <AvatarImage src={src || undefined} />
       <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
-        {fallback}
+        {getInitials(fallback)}
       </AvatarFallback>
     </Avatar>
   );

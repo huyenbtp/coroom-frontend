@@ -1,3 +1,4 @@
+"use client";
 
 import {
   Eye,
@@ -17,14 +18,15 @@ import RoomLocation from "@/features/rooms/components/detail/RoomLocation";
 import PostStatusCard from "@/features/rooms/components/detail/PostStatusCard";
 import RoomStatistics from "@/features/rooms/components/detail/RoomStatistics";
 import SectionCard from "@/components/shared/SectionCard";
-import { getPostStatusBadge } from "../listing/MyPostCard";
-import { MyPostDetail, RoomStatus } from "@/features/rooms/rooms.types";
-import dayjs from "dayjs";
+import { MyPostDetail, RoomApprovalStatus, RoomStatus } from "@/features/rooms/rooms.types";
 import { useMyPostDetail } from "@/features/rooms/hooks/useRooms";
 import BackButton from "@/components/shared/BackButton";
 import AlertDialog from "@/components/shared/AlertDialog";
-import { useUpdateRoomStatus } from "../../hooks/useRoomMutations";
-import { ApiError } from "next/dist/server/api-utils";
+import {
+  useUpdateRoomRented,
+  useUpdateRoomStatus,
+} from "../../hooks/useRoomMutations";
+import { ApiError } from "@/lib/api/api-error";
 import NotificationDialog from "@/components/shared/NotificationDialog";
 
 // Mock data - sau này thay bằng dữ liệu từ API
@@ -71,7 +73,9 @@ const room: MyPostDetail = {
   ],
 
   createdAt: "2026-11-14T09:32:04",
-  status: "APPROVED",
+  approvalStatus: "APPROVED",
+  status: "ACTIVE",
+  isRented: false,
 
   numberOfViews: 22,
   numberOfSaves: 5,
@@ -79,37 +83,128 @@ const room: MyPostDetail = {
   views: [25, 38, 20, 47, 41, 56, 45],
 };
 
+type PendingAction =
+  | { type: "STATUS"; status: "ACTIVE" | "HIDDEN" }
+  | { type: "RENTED"; isRented: boolean };
+
+function getActionConfirmCopy(action: PendingAction | null) {
+  if (!action) return { message: "", description: "" };
+
+  if (action.type === "STATUS") {
+    if (action.status === "HIDDEN") {
+      return {
+        message: "Xác nhận ẩn tin này?",
+        description:
+          "Sau khi xác nhận, tin sẽ không còn hiển thị công khai, chỉ mình bạn có thể xem tin.",
+      };
+    }
+    return {
+      message: "Xác nhận hiển thị lại tin này?",
+      description:
+        "Tin đăng sẽ được hiển thị công khai trở lại cho người tìm phòng.",
+    };
+  }
+
+  if (action.isRented) {
+    return {
+      message: "Xác nhận phòng đã được cho thuê?",
+      description:
+        "Tin đăng sẽ hiển thị nhãn Đã thuê. Trạng thái hiển thị (Ẩn / Hiện) của tin vẫn được giữ nguyên.",
+    };
+  }
+
+  return {
+    message: "Xác nhận phòng còn trống?",
+    description:
+      "Nhãn Đã thuê sẽ được gỡ bỏ để người tìm phòng biết phòng đang còn trống.",
+  };
+}
+
 export default function MyPostDetailPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { data: room, isLoading } = useMyPostDetail(id);
+
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [notificationVariant, setNotificationVariant] = useState<
+    "success" | "error"
+  >("success");
   const [notificationMessage, setNotificationMessage] = useState("");
   const [alertVisible, setAlertVisible] = useState(false);
-  const [newStatus, setNewStatus] = useState<"HIDDEN" | "RENTED">();
-  const { mutate: updateRoomStatus, isError } = useUpdateRoomStatus();
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
 
-  const onSubmitStatus = (status: "HIDDEN" | "RENTED") => {
-    updateRoomStatus(
-      { id, input: { status } },
+  const {
+    mutate: updateRoomStatus,
+    isPending: isUpdatingStatus,
+  } = useUpdateRoomStatus();
+
+  const {
+    mutate: updateRoomRented,
+    isPending: isUpdatingRented,
+  } = useUpdateRoomRented();
+
+  const showResult = (variant: "success" | "error", message: string) => {
+    setNotificationVariant(variant);
+    setNotificationMessage(message);
+    setIsNotificationOpen(true);
+  };
+
+  const handleConfirmAction = () => {
+    if (!pendingAction) return;
+
+    if (pendingAction.type === "STATUS") {
+      updateRoomStatus(
+        { id, input: { status: pendingAction.status } },
+        {
+          onSuccess: () => {
+            showResult(
+              "success",
+              pendingAction.status === "HIDDEN"
+                ? "Đã ẩn tin đăng thành công."
+                : "Đã hiển thị lại tin đăng thành công."
+            );
+          },
+          onError: (error) => {
+            const message =
+              error instanceof ApiError
+                ? error.message
+                : "Cập nhật trạng thái hiển thị thất bại. Vui lòng thử lại sau.";
+            showResult("error", message);
+          },
+        }
+      );
+      return;
+    }
+
+    updateRoomRented(
+      { id, input: { isRented: pendingAction.isRented } },
       {
         onSuccess: () => {
-          setNotificationMessage("Cập nhật tin thành công");
-          setIsNotificationOpen(true);
+          showResult(
+            "success",
+            pendingAction.isRented
+              ? "Đã đánh dấu phòng là Đã thuê."
+              : "Đã cập nhật phòng thành Còn trống."
+          );
         },
         onError: (error) => {
           const message =
             error instanceof ApiError
               ? error.message
-              : "Cập nhật thất bại. Vui lòng thử lại sau.";
-          setNotificationMessage(message);
+              : "Cập nhật tình trạng thuê thất bại. Vui lòng thử lại sau.";
+          showResult("error", message);
         },
       }
     );
   };
 
-  const handleUpdateStatus = (status: "HIDDEN" | "RENTED") => {
-    setNewStatus(status);    
+  const requestStatusChange = (status: "ACTIVE" | "HIDDEN") => {
+    setPendingAction({ type: "STATUS", status });
+    setAlertVisible(true);
+  };
+
+  const requestRentedChange = (isRented: boolean) => {
+    setPendingAction({ type: "RENTED", isRented });
     setAlertVisible(true);
   };
 
@@ -117,12 +212,16 @@ export default function MyPostDetailPage() {
     <div className="h-100 flex flex-1 justify-center items-center">
       Đang tải..
     </div>
-  )
+  );
   if (!room) return (
     <div className="h-100 flex flex-1 justify-center items-center">
       Không tìm thấy
     </div>
   );
+
+  const isApproved = room.approvalStatus === RoomApprovalStatus.APPROVED;
+  const isPubliclyVisible = isApproved && room.status === RoomStatus.ACTIVE;
+  const confirmCopy = getActionConfirmCopy(pendingAction);
 
   return (
     <div className="space-y-5 mb-8">
@@ -135,20 +234,44 @@ export default function MyPostDetailPage() {
           <Button
             variant="secondary"
             className="p-6 pl-5 gap-3"
+            disabled={!isPubliclyVisible}
+            title={
+              isPubliclyVisible
+                ? "Xem trang hiển thị công khai"
+                : "Chỉ có thể xem công khai khi tin đã được duyệt và đang hiển thị"
+            }
             onClick={() => router.push(`/rooms/${id}`)}
           >
             <Eye className="mr-1.5 size-4" />
             Xem như người thuê
           </Button>
 
-          <Button
-            variant="secondary"
-            className="p-6 pl-5 gap-3"
-            onClick={() => handleUpdateStatus("HIDDEN")}
-          >
-            <EyeOff className="mr-1.5 size-4" />
-            Ẩn tin
-          </Button>
+          {isApproved && (
+            <Button
+              variant="secondary"
+              className="p-6 pl-5 gap-3"
+              disabled={isUpdatingStatus}
+              onClick={() =>
+                requestStatusChange(
+                  room.status === RoomStatus.HIDDEN
+                    ? RoomStatus.ACTIVE
+                    : RoomStatus.HIDDEN
+                )
+              }
+            >
+              {room.status === RoomStatus.HIDDEN ? (
+                <>
+                  <Eye className="mr-1.5 size-4" />
+                  Hiển thị tin
+                </>
+              ) : (
+                <>
+                  <EyeOff className="mr-1.5 size-4" />
+                  Ẩn tin
+                </>
+              )}
+            </Button>
+          )}
 
           <Button
             className="p-6 pl-5 gap-3"
@@ -194,9 +317,15 @@ export default function MyPostDetailPage() {
         {/* Right column */}
         <div className="space-y-4">
           <PostStatusCard
+            approvalStatus={room.approvalStatus}
             status={room.status}
-            setStatus={handleUpdateStatus}
+            isRented={Boolean(room.isRented)}
+            rejectionReason={room.rejectionReason}
             createdAt={room.createdAt}
+            onToggleDisplayStatus={requestStatusChange}
+            onToggleRented={requestRentedChange}
+            isUpdatingStatus={isUpdatingStatus}
+            isUpdatingRented={isUpdatingRented}
           />
 
           <RoomStatistics
@@ -211,28 +340,19 @@ export default function MyPostDetailPage() {
       <AlertDialog
         visible={alertVisible}
         onVisibleChange={setAlertVisible}
-        message={
-          newStatus === "HIDDEN" ? "Xác nhận ẩn tin này?"
-            : newStatus === "RENTED" ? "Xác nhận phòng đã được cho thuê?" : ""
-        }
-        description={newStatus === "HIDDEN" ?
-          "Sau khi xác nhận, tin sẽ không còn được hiển thị công khai, chỉ mình bạn có thể xem tin."
-          : ""
-        }
-        onConfirm={() => {
-          if (!newStatus) return;
-          onSubmitStatus(newStatus);
-        }}
+        message={confirmCopy.message}
+        description={confirmCopy.description}
+        onConfirm={handleConfirmAction}
       />
       <NotificationDialog
-        variant={isError ? "error" : "success"}
+        variant={notificationVariant}
         visible={isNotificationOpen}
         onVisibleChange={setIsNotificationOpen}
-        message={isError ? "Thất bại" : "Thành công"}
+        message={notificationVariant === "error" ? "Thất bại" : "Thành công"}
         description={notificationMessage}
         confirmText="Ok"
         onConfirm={() => setIsNotificationOpen(false)}
       />
     </div>
-  )
+  );
 }
