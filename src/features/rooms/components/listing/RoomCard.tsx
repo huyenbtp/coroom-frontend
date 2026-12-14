@@ -32,7 +32,7 @@ export default function RoomCard({
 
   if (size === "sm") return (
     <Card
-      onClick={() => router.push(`/rooms/${data.id}`)}
+      onClick={() => router.push(`/rooms/${data.publicId}`)}
       className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md rounded-md"
     >
       <CardContent className="flex gap-2 sm:gap-4">
@@ -64,7 +64,7 @@ export default function RoomCard({
 
   if (size === "md") return (
     <Card
-      onClick={() => router.push(`/rooms/${data.id}`)}
+      onClick={() => router.push(`/rooms/${data.publicId}`)}
       className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md rounded-md p-0"
     >
       <CardContent className="relative p-0">
@@ -111,7 +111,7 @@ export default function RoomCard({
 
   return (
     <Card
-      onClick={() => router.push(`/rooms/${data.id}`)}
+      onClick={() => router.push(`/rooms/${data.publicId}`)}
       className="overflow-hidden cursor-pointer transition hover:-translate-y-1 hover:shadow-md 
         rounded-md py-0 sm:py-4"
     >

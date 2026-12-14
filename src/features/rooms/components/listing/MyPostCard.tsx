@@ -8,7 +8,6 @@ import {
   RoomApprovalStatus,
   RoomStatus,
 } from "@/features/rooms/rooms.types";
-import { useUpdateRoomStatus } from "@/features/rooms/hooks/useRoomMutations";
 import { cn } from "cn";
 import dayjs from "dayjs";
 import { MapPin, MoreVertical } from "lucide-react";
@@ -96,19 +95,17 @@ export default function MyPostCard({
   data,
 }: MyPostCardProps) {
   const router = useRouter();
-  const { mutate: updateRoomStatus, isPending: isUpdatingStatus } =
-    useUpdateRoomStatus();
 
   const handleMore = () => {
-    router.push(`my-posts/${data.id}`);
+    router.push(`/my-posts/${data.publicId}`);
   };
 
   const handleViewDetail = () => {
-    router.push(`my-posts/${data.id}`);
+    router.push(`/my-posts/${data.publicId}`);
   };
 
   const handleEdit = () => {
-    router.push(`my-posts/${data.id}/edit`);
+    router.push(`/my-posts/${data.publicId}/edit`);
   };
 
   return (
@@ -141,10 +138,14 @@ export default function MyPostCard({
             </p>
           </div>
 
-          <h3 className="mt-2 line-clamp-2 text-base font-semibold min-h-12">
+          <h3 className="mt-1 line-clamp-2 text-base font-semibold min-h-12">
             {data.title}
           </h3>
 
+
+          <p className="mt-2 tracking-tight text-xs text-foreground">
+            Mã tin: #{data.publicId}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm">
               {Number(data.price).toLocaleString("vi-VN")}đ

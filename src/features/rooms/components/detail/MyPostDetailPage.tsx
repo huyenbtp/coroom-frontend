@@ -32,6 +32,7 @@ import NotificationDialog from "@/components/shared/NotificationDialog";
 // Mock data - sau này thay bằng dữ liệu từ API
 const room: MyPostDetail = {
   id: "room-001",
+  publicId: "000001",
   title: "Phòng trọ cao cấp gần Đại học Quốc Gia",
   type: "BOARDING_HOUSE",
   description:
@@ -122,8 +123,8 @@ function getActionConfirmCopy(action: PendingAction | null) {
 
 export default function MyPostDetailPage() {
   const router = useRouter();
-  const { id } = useParams<{ id: string }>();
-  const { data: room, isLoading } = useMyPostDetail(id);
+  const { id: publicId } = useParams<{ id: string }>();
+  const { data: room, isLoading } = useMyPostDetail(publicId);
 
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [notificationVariant, setNotificationVariant] = useState<
@@ -150,11 +151,11 @@ export default function MyPostDetailPage() {
   };
 
   const handleConfirmAction = () => {
-    if (!pendingAction) return;
+    if (!pendingAction || !room) return;
 
     if (pendingAction.type === "STATUS") {
       updateRoomStatus(
-        { id, input: { status: pendingAction.status } },
+        { id: room.id, input: { status: pendingAction.status } },
         {
           onSuccess: () => {
             showResult(
@@ -177,7 +178,7 @@ export default function MyPostDetailPage() {
     }
 
     updateRoomRented(
-      { id, input: { isRented: pendingAction.isRented } },
+      { id: room.id, input: { isRented: pendingAction.isRented } },
       {
         onSuccess: () => {
           showResult(
@@ -240,7 +241,7 @@ export default function MyPostDetailPage() {
                 ? "Xem trang hiển thị công khai"
                 : "Chỉ có thể xem công khai khi tin đã được duyệt và đang hiển thị"
             }
-            onClick={() => router.push(`/rooms/${id}`)}
+            onClick={() => router.push(`/rooms/${room.publicId}`)}
           >
             <Eye className="mr-1.5 size-4" />
             Xem như người thuê
@@ -275,7 +276,7 @@ export default function MyPostDetailPage() {
 
           <Button
             className="p-6 pl-5 gap-3"
-            onClick={() => router.push(`${id}/edit`)}
+            onClick={() => router.push(`/my-posts/${room.publicId}/edit`)}
           >
             <Pencil className="mr-1.5 size-4" />
             Chỉnh sửa
@@ -317,6 +318,7 @@ export default function MyPostDetailPage() {
         {/* Right column */}
         <div className="space-y-4">
           <PostStatusCard
+            publicId={room.publicId}
             approvalStatus={room.approvalStatus}
             status={room.status}
             isRented={Boolean(room.isRented)}

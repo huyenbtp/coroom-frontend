@@ -85,7 +85,7 @@ export function PendingListingsCard({
                 <TableCell className="px-0 py-3.5 text-right">
                   <Button
                     variant="secondary"
-                    onClick={() => router.push(`/admin/approvals/${item.id}`)}
+                    onClick={() => router.push(`/admin/approvals/${item.publicId}`)}
                     className="p-3 text-y"
                   >
                     Xem

@@ -165,10 +165,10 @@ export function AdminRoomsTable({
             <TableHead className="w-[15%] pl-0 py-3 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
               Mã tin
             </TableHead>
-            <TableHead className="w-[35%] py-3 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
+            <TableHead className="w-[40%] py-3 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
               Tin đăng
             </TableHead>
-            <TableHead className="w-[25%] py-3 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
+            <TableHead className="w-[20%] py-3 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
               Người đăng
             </TableHead>
             <TableHead className="w-[15%] py-3 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
@@ -191,13 +191,16 @@ export function AdminRoomsTable({
                 key={room.id}
                 className="border-border-soft hover:bg-muted/40"
               >
-                <TableCell className=" py-3.5 align-top text-sm text-accent-foreground">
-                  #bổ sung sau
+                <TableCell
+                  className="cursor-pointer py-3.5 align-top font-medium tracking-tight text-sm text-accent-foreground"
+                  onClick={() => router.push(`/admin/rooms/${room.publicId}`)}
+                >
+                  #{room.publicId}
                 </TableCell>
 
                 <TableCell
                   className="cursor-pointer max-w-[300px] pr-6 py-3.5 align-top"
-                  onClick={() => router.push(`rooms/${room.id}`)}
+                  onClick={() => router.push(`/admin/rooms/${room.publicId}`)}
                 >
                   <div className="space-y-1">
                     <p
@@ -239,12 +242,6 @@ export function AdminRoomsTable({
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">
                         {room.landlord?.fullName || "Chủ trọ"}
-                      </p>
-                      <p
-                        className="truncate text-xs text-muted-foreground"
-                        title={room.landlord?.email || "landlord@example.com"}
-                      >
-                        {room.landlord?.email || "landlord@example.com"}
                       </p>
                     </div>
                   </div>

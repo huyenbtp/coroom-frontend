@@ -21,7 +21,9 @@ import CreateEditRoomForm from "../shared/CreateEditRoomForm";
 
 export default function CreateRoomPage() {
   const router = useRouter();
-  const [createdRoomId, setCreatedRoomId] = useState<string | null>(null);
+  const [createdRoomPublicId, setCreatedRoomPublicId] = useState<string | null>(
+    null,
+  );
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
   const { data: amenities = [], isLoading: isLoadingAmenities } = useAmenities();
@@ -54,7 +56,7 @@ export default function CreateRoomPage() {
 
     createRoom(payload, {
       onSuccess: (room) => {
-        setCreatedRoomId(room?.id ?? null);
+        setCreatedRoomPublicId(room?.publicId ?? null);
         setIsSuccessOpen(true);
       },
       onError: (error) => {
@@ -69,8 +71,8 @@ export default function CreateRoomPage() {
 
   const handleNavigateAfterSuccess = () => {
     setIsSuccessOpen(false);
-    if (createdRoomId) {
-      router.push(`/my-posts/${createdRoomId}`);
+    if (createdRoomPublicId) {
+      router.push(`/my-posts/${createdRoomPublicId}`);
     } else {
       router.push("/my-posts");
     }
@@ -112,8 +114,14 @@ export default function CreateRoomPage() {
           }
         }}
         message="Đăng tin thành công"
-        description="Tin đăng cho thuê phòng của bạn đã được tạo và đang chờ duyệt."
-        confirmText={createdRoomId ? "Xem chi tiết tin" : "Về danh sách tin"}
+        description={
+          createdRoomPublicId
+            ? `Tin đăng #${createdRoomPublicId} của bạn đã được tạo và đang chờ duyệt.`
+            : "Tin đăng cho thuê phòng của bạn đã được tạo và đang chờ duyệt."
+        }
+        confirmText={
+          createdRoomPublicId ? "Xem chi tiết tin" : "Về danh sách tin"
+        }
         onConfirm={handleNavigateAfterSuccess}
       />
     </div>

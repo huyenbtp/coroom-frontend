@@ -24,10 +24,10 @@ import { mapRoomDetailToFormValues, toUpdateRoomPayload } from "../../schemas/up
 
 export default function EditRoomPage() {
   const router = useRouter();
-  const { id } = useParams<{ id: string }>();
+  const { id: publicId } = useParams<{ id: string }>();
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
-  const { data: existedRoom, isLoading: isLoadingRoom } = useMyPostDetail(id);
+  const { data: existedRoom, isLoading: isLoadingRoom } = useMyPostDetail(publicId);
   const { data: amenities = [], isLoading: isLoadingAmenities } = useAmenities();
   const { mutate: updateRoom, isPending } = useUpdateRoom();
 
@@ -59,11 +59,12 @@ export default function EditRoomPage() {
   }, [existedRoom, form]);
 
   const handleSubmit = (values: RoomFormValues) => {
+    if (!existedRoom) return;
     form.clearErrors("root");
     const payload = toUpdateRoomPayload(values);
 
     updateRoom(
-      { id, input: payload },
+      { id: existedRoom.id, input: payload },
       {
         onSuccess: () => {
           setIsSuccessOpen(true);
@@ -81,7 +82,7 @@ export default function EditRoomPage() {
 
   const handleNavigateBack = () => {
     setIsSuccessOpen(false);
-    router.push(`/my-posts/${id}`);
+    router.push(`/my-posts/${existedRoom?.publicId ?? publicId}`);
   };
 
   if (isLoadingRoom) {
@@ -113,9 +114,14 @@ export default function EditRoomPage() {
         <BackButton />
 
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Chỉnh sửa tin đăng
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Chỉnh sửa tin đăng
+            </h1>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold tracking-tight text-accent-foreground">
+              Mã tin: #{existedRoom.publicId}
+            </span>
+          </div>
         </div>
       </div>
 

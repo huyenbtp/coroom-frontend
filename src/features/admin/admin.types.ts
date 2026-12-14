@@ -23,6 +23,7 @@ export interface UserRoleBreakdown {
 
 export interface PendingRoomListing {
   id: string;
+  publicId?: string;
   title: string;
   landlordName: string;
   province: string;
@@ -73,10 +74,10 @@ import type {
 
 export interface AdminRoomItem {
   id: string;
+  publicId: string;
   landlordId: string;
   landlord?: {
     fullName: string;
-    email?: string;
     avatarUrl?: string;
   };
   title: string;

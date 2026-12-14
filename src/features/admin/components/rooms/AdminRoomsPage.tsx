@@ -458,7 +458,7 @@ export function AdminRoomsPage() {
           <div className="relative flex items-center">
             <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
             <Input
-              placeholder="Tìm theo tiêu đề, địa chỉ..."
+              placeholder="Tìm theo mã tin, tiêu đề, địa chỉ..."
               value={keywordInput}
               onChange={(e) => setDraftKeyword(e.target.value)}
               onKeyDown={(e) => {

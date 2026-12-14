@@ -44,6 +44,7 @@ export type RoomSortBy = (typeof RoomSortBy)[keyof typeof RoomSortBy];
 
 export interface Room {
   id: string;
+  publicId: string;
   title: string;
   type?: RoomType;
   price: number;
@@ -62,6 +63,7 @@ export interface Room {
 
 export interface MyPost {
   id: string;
+  publicId: string;
   title: string;
   type: RoomType;
   price: number;
@@ -123,6 +125,7 @@ export interface RoomModerationLog {
 
 export interface RoomDetail {
   id: string;
+  publicId: string;
   title: string;
   type: RoomType;
   description: string;
@@ -152,6 +155,7 @@ export interface RoomDetail {
 
 export interface MyPostDetail {
   id: string;
+  publicId: string;
   title: string;
   type: RoomType;
   description: string;

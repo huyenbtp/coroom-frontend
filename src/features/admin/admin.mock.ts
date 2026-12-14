@@ -99,6 +99,7 @@ export const MOCK_USER_ROLES: UserRoleBreakdown[] = [
 export const MOCK_PENDING_LISTINGS: PendingRoomListing[] = [
   {
     id: "room-pending-1",
+    publicId: "000001",
     title: "Studio ban công thoáng gần ĐH Bách Khoa",
     landlordName: "Trần Quốc Bảo",
     province: "Tp. Hồ Chí Minh",
@@ -106,6 +107,7 @@ export const MOCK_PENDING_LISTINGS: PendingRoomListing[] = [
   },
   {
     id: "room-pending-2",
+    publicId: "000002",
     title: "Phòng khép kín full nội thất ngõ 68 Cầu Giấy",
     landlordName: "Lê Thị Thu Hà",
     province: "Tp. Hồ Chí Minh",
@@ -113,6 +115,7 @@ export const MOCK_PENDING_LISTINGS: PendingRoomListing[] = [
   },
   {
     id: "room-pending-3",
+    publicId: "000003",
     title: "Căn hộ mini 2 ngủ chia sẻ roommate",
     landlordName: "Phạm Đức Mạnh",
     province: "Tp. Hồ Chí Minh",
@@ -120,6 +123,7 @@ export const MOCK_PENDING_LISTINGS: PendingRoomListing[] = [
   },
   {
     id: "room-pending-4",
+    publicId: "000004",
     title: "Phòng trọ mới xây có thang máy & hầm xe",
     landlordName: "Nguyễn Hoàng Nam",
     province: "Tp. Hồ Chí Minh",

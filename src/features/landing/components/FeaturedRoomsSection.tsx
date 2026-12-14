@@ -5,11 +5,11 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 
 const rooms = [
-  { id: 1, title: "Phòng sáng, thoáng gần trung tâm", location: "Bình Thạnh, TP.HCM", area: 25, price: "3,500,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
-  { id: 2, title: "Phòng tiện nghi cho sinh viên", location: "Thủ Đức, TP.HCM", area: 22, price: "2,800,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
-  { id: 3, title: "Studio riêng tư, nhiều ánh sáng", location: "Phú Nhuận, TP.HCM", area: 30, price: "4,500,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
-  { id: 4, title: "Phòng chia sẻ không gian sinh hoạt", location: "Gò Vấp, TP.HCM", area: 20, price: "2,400,000đ", availability: "Còn chỗ", image: "https://picsum.photos/200/300" },
-  { id: 5, title: "Phòng trọ có gác sạch sẽ", location: "Thủ Đức, TP.HCM", area: 20, price: "2,400,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
+  { id: 1, publicId: "000001", title: "Phòng sáng, thoáng gần trung tâm", location: "Bình Thạnh, TP.HCM", area: 25, price: "3,500,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
+  { id: 2, publicId: "000002", title: "Phòng tiện nghi cho sinh viên", location: "Thủ Đức, TP.HCM", area: 22, price: "2,800,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
+  { id: 3, publicId: "000003", title: "Studio riêng tư, nhiều ánh sáng", location: "Phú Nhuận, TP.HCM", area: 30, price: "4,500,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
+  { id: 4, publicId: "000004", title: "Phòng chia sẻ không gian sinh hoạt", location: "Gò Vấp, TP.HCM", area: 20, price: "2,400,000đ", availability: "Còn chỗ", image: "https://picsum.photos/200/300" },
+  { id: 5, publicId: "000005", title: "Phòng trọ có gác sạch sẽ", location: "Thủ Đức, TP.HCM", area: 20, price: "2,400,000đ", availability: "Còn phòng", image: "https://picsum.photos/200/300" },
 ];
 
 export function FeaturedRoomsSection() {
@@ -30,7 +30,7 @@ export function FeaturedRoomsSection() {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
         {rooms.map((room) => (
           <article key={room.id} className="overflow-hidden rounded-3xl bg-card shadow-[0_12px_30px_rgba(60,80,140,0.10)] transition hover:-translate-y-1 hover:shadow-lg">
-            <Link href={`/rooms/${room.id}`} aria-label={`Xem ${room.title}`}>
+            <Link href={`/rooms/${room.publicId}`} aria-label={`Xem ${room.title}`}>
               <ImageWithFallback
                 src={room.image}
                 alt={room.title}

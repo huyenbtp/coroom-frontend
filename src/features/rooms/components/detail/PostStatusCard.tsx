@@ -15,6 +15,7 @@ import dayjs from "dayjs";
 import { RoomApprovalStatus, RoomStatus } from "../../rooms.types";
 
 interface PostStatusCardProps {
+  publicId: string;
   approvalStatus: RoomApprovalStatus;
   status: RoomStatus;
   isRented: boolean;
@@ -27,6 +28,7 @@ interface PostStatusCardProps {
 }
 
 export default function PostStatusCard({
+  publicId,
   approvalStatus,
   status,
   isRented,
@@ -49,6 +51,14 @@ export default function PostStatusCard({
       </CardHeader>
 
       <CardContent className="space-y-3.5 px-6.5">
+        {/* Mã tin */}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-muted-foreground">Mã tin</span>
+          <span className="font-semibold tracking-tight">
+            #{publicId}
+          </span>
+        </div>
+
         {/* Trạng thái duyệt */}
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Kiểm duyệt</span>

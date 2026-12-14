@@ -25,13 +25,13 @@ const roomApi = {
       params,
     }),
 
-  // Public: chi tiết phòng
-  getPublicRoomDetail: (id: string) =>
-    axios.get<MyPostDetail, MyPostDetail>(`/rooms/${id}`),
+  // Public: chi tiết phòng theo publicId
+  getPublicRoomDetail: (publicId: string) =>
+    axios.get<MyPostDetail, MyPostDetail>(`/rooms/${publicId}`),
 
-  // Landlord only: chi tiết tin đăng của bản thân
-  getMyPostDetail: (id: string) =>
-    axios.get<MyPostDetail, MyPostDetail>(`/rooms/mine/${id}`),
+  // Landlord only: chi tiết tin đăng của bản thân theo publicId
+  getMyPostDetail: (publicId: string) =>
+    axios.get<MyPostDetail, MyPostDetail>(`/rooms/mine/${publicId}`),
 
   // Landlord: tạo tin
   create: (payload: CreateRoomInput) =>

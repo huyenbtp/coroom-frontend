@@ -25,7 +25,8 @@ export const adminKeys = {
   userDetail: (id: string) => [...adminKeys.users(), "detail", id] as const,
   rooms: () => [...adminKeys.all, "rooms"] as const,
   roomsList: (query: AdminRoomQuery) => [...adminKeys.rooms(), query] as const,
-  roomDetail: (id: string) => [...adminKeys.rooms(), "detail", id] as const,
+  roomDetail: (publicId: string) =>
+    [...adminKeys.rooms(), "detail", publicId] as const,
 };
 
 export function useAdminUsers(query?: AdminUserQuery) {
@@ -54,11 +55,11 @@ export function useAdminRooms(query: AdminRoomQuery) {
   });
 }
 
-export function useAdminRoomDetail(id: string) {
+export function useAdminRoomDetail(publicId: string) {
   return useQuery({
-    queryKey: adminKeys.roomDetail(id),
-    queryFn: () => adminApi.getRoomDetail(id),
-    enabled: !!id,
+    queryKey: adminKeys.roomDetail(publicId),
+    queryFn: () => adminApi.getRoomDetail(publicId),
+    enabled: !!publicId,
   });
 }
 

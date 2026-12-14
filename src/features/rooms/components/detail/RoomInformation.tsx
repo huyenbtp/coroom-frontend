@@ -16,6 +16,10 @@ export default function RoomInformation({
 }: RoomInformationProps) {
   const information = [
     {
+      label: "Mã tin",
+      value: `#${data.publicId}`,
+    },
+    {
       label: "Danh mục",
       value: getRoomTypeLabel(data.type),
     },

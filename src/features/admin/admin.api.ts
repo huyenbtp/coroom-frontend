@@ -66,8 +66,8 @@ const adminApi = {
       params: buildAdminRoomApiParams(query),
     }),
 
-  getRoomDetail: (id: string) =>
-    axios.get<AdminRoomDetail, AdminRoomDetail>(`/rooms/admin/${id}`),
+  getRoomDetail: (publicId: string) =>
+    axios.get<AdminRoomDetail, AdminRoomDetail>(`/rooms/admin/${publicId}`),
 
   moderateRoom: (id: string, payload: ModerateRoomInput) =>
     axios.patch<AdminRoomItem, AdminRoomItem>(`/rooms/${id}/moderate`, payload),
