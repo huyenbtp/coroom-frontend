@@ -144,13 +144,13 @@ export default function RoomCard({
           <div className="mt-auto flex flex-wrap gap-2 items-center justify-between">
             <div className="flex items-center gap-2">
               <UserAvatar
-                src={data.landlordAvatarUrl}
-                fallback={data.landlordName ? data.landlordName[0]?.toUpperCase() : "C"}
+                src={data.posterAvatarSnapshot}
+                fallback={data.posterNameSnapshot ? data.posterNameSnapshot[0]?.toUpperCase() : "C"}
                 classname="size-8 sm:size-10"
               />
               <div className="flex flex-col">
                 <span className="text-sm font-semibold">
-                  {data.landlordName}
+                  {data.posterNameSnapshot}
                 </span>
                 <span className="text-muted-foreground">
                   {dayjs(data.createdAt).format("HH:mm, DD/MM/YYYY")}

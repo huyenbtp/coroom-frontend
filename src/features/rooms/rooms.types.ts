@@ -56,8 +56,8 @@ export interface Room {
   status?: RoomStatus;
   isRented?: boolean;
   createdAt?: string;
-  landlordName?: string;
-  landlordAvatarUrl?: string;
+  posterNameSnapshot?: string;
+  posterAvatarSnapshot?: string;
   isSaved?: boolean;
 }
 

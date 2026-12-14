@@ -76,10 +76,8 @@ export interface AdminRoomItem {
   id: string;
   publicId: string;
   landlordId: string;
-  landlord?: {
-    fullName: string;
-    avatarUrl?: string;
-  };
+  posterNameSnapshot: string;
+  posterAvatarSnapshot?: string;
   title: string;
   type: RoomType;
   price: number | string;
