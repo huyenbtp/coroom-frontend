@@ -3,12 +3,20 @@ import {
   Card,
   CardContent,
 } from "@/components/ui/card";
+import { formatPrice } from "@/lib/utils";
 import { getRoomTypeLabel } from "../listing/RoomsFilter";
-import { RoomDetail } from "../../rooms.types";
-import { AdminRoomDetail } from "@/features/admin/admin.types";
+import { RoomType } from "../../rooms.types";
 
 interface RoomInformationProps {
-  data: RoomDetail | AdminRoomDetail;
+  data: {
+    publicId: string;
+    type: RoomType;
+    price: number;
+    area: number;
+    maxOccupants: number;
+    allowSmoking: boolean;
+    allowPets: boolean;
+  };
 }
 export default function RoomInformation({
   data
@@ -20,11 +28,11 @@ export default function RoomInformation({
     },
     {
       label: "Danh mục",
-      value: getRoomTypeLabel(data.type),
+      value: getRoomTypeLabel(data.type) ?? data.type,
     },
     {
       label: "Giá thuê",
-      value: `${data.price.toLocaleString("vi-VN")}đ/tháng`,
+      value: `${formatPrice(data.price)}đ/tháng`,
     },
     {
       label: "Diện tích",
@@ -32,15 +40,28 @@ export default function RoomInformation({
     },
     {
       label: "Số người tối đa",
-      value: `${data.maxOccupants}`,
+      value:
+        data.maxOccupants !== undefined && data.maxOccupants !== null
+          ? `${data.maxOccupants} người`
+          : "—",
     },
     {
       label: "Hút thuốc",
-      value: data.allowSmoking ? "Có thể" : "Không",
+      value:
+        data.allowSmoking === undefined
+          ? "—"
+          : data.allowSmoking
+            ? "Có thể"
+            : "Không",
     },
     {
       label: "Nuôi thú cưng",
-      value: data.allowPets ? "Có thể" : "Không",
+      value:
+        data.allowPets === undefined
+          ? "—"
+          : data.allowPets
+            ? "Có thể"
+            : "Không",
     },
   ];
 

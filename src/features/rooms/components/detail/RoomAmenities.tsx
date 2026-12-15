@@ -9,6 +9,14 @@ interface RoomAmenitiesProps {
 export default function RoomAmenities({
   data = [],
 }: RoomAmenitiesProps) {
+  if (data.length === 0) {
+    return (
+      <p className="text-sm italic text-muted-foreground">
+        Không có tiện nghi được khai báo.
+      </p>
+    );
+  }
+
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {data.map((item) => {

@@ -82,7 +82,7 @@ export interface AdminRoomItem {
   title: string;
   type: RoomType;
   description?: string | null;
-  price: number | string;
+  price: number;
   area: number;
   address: string;
   ward?: string | null;
@@ -90,9 +90,9 @@ export interface AdminRoomItem {
   city: string;
   latitude?: number | null;
   longitude?: number | null;
-  maxOccupants?: number;
-  allowSmoking?: boolean;
-  allowPets?: boolean;
+  maxOccupants: number;
+  allowSmoking: boolean;
+  allowPets: boolean;
   images?: RoomImage[];
   approvalStatus: RoomApprovalStatus;
   status: RoomStatus;

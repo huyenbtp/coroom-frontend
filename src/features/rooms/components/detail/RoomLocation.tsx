@@ -1,18 +1,27 @@
 import { Badge } from "@/components/ui/badge";
 import SectionCard from "@/components/shared/SectionCard";
+import { formatFullAddress } from "@/lib/utils";
 import { MapPin } from "lucide-react";
 
 interface RoomLocationProps {
-  address: string;
-  district: string;
-  city: string;
+  address?: string | null;
+  ward?: string | null;
+  district?: string | null;
+  city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export default function RoomLocation({
   address,
+  ward,
   district,
   city,
+  latitude,
+  longitude,
 }: RoomLocationProps) {
+  const fullAddress = formatFullAddress({ address, ward, district, city });
+
   return (
     <SectionCard title="Vị trí">
       <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-indigo-50 to-emerald-50">
@@ -34,9 +43,16 @@ export default function RoomLocation({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 text-sm text-accent-foreground">
-        <MapPin className="size-4 shrink-0" />
-        {address}, {district}, {city}
+      <div className="mt-4 space-y-1">
+        <div className="flex items-start gap-2 text-sm text-accent-foreground">
+          <MapPin className="mt-0.5 size-4 shrink-0" />
+          <span>{fullAddress || "Chưa cập nhật địa chỉ"}</span>
+        </div>
+        {latitude != null && longitude != null && (
+          <p className="pl-6 text-xs text-muted-foreground">
+            Tọa độ: {latitude.toFixed(6)}, {longitude.toFixed(6)}
+          </p>
+        )}
       </div>
     </SectionCard>
   );

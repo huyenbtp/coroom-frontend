@@ -30,7 +30,7 @@ import {
   useAdminUserById,
 } from "../../hooks/useAdminRooms";
 import { ApprovalImageGallery } from "./ApprovalImageGallery";
-import { RejectRoomDialog } from "./RejectRoomDialog";
+import { RejectRoomDialog } from "../rooms/shared/RejectRoomDialog";
 import RoomAmenities from "@/features/rooms/components/detail/RoomAmenities";
 
 interface ApprovalRoomDetailPanelProps {

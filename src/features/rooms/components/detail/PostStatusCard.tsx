@@ -21,8 +21,9 @@ interface PostStatusCardProps {
   isRented: boolean;
   rejectionReason?: string | null;
   createdAt: string;
-  onToggleDisplayStatus: (nextStatus: "ACTIVE" | "HIDDEN") => void;
-  onToggleRented: (nextRented: boolean) => void;
+  updatedAt?: string;
+  onToggleDisplayStatus?: (nextStatus: "ACTIVE" | "HIDDEN") => void;
+  onToggleRented?: (nextRented: boolean) => void;
   isUpdatingStatus?: boolean;
   isUpdatingRented?: boolean;
 }
@@ -34,6 +35,7 @@ export default function PostStatusCard({
   isRented,
   rejectionReason,
   createdAt,
+  updatedAt,
   onToggleDisplayStatus,
   onToggleRented,
   isUpdatingStatus,
@@ -85,6 +87,16 @@ export default function PostStatusCard({
           </span>
         </div>
 
+        {/* Cập nhật gần nhất */}
+        {updatedAt && (
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Cập nhật</span>
+            <span className="font-semibold">
+              {dayjs(updatedAt).format("HH:mm, DD/MM/YYYY")}
+            </span>
+          </div>
+        )}
+
         {/* Lý do từ chối nếu bị từ chối */}
         {isRejected && rejectionReason && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs leading-5 text-destructive">
@@ -94,7 +106,7 @@ export default function PostStatusCard({
         )}
 
         {/* Chuyển trạng thái hiển thị (chỉ khả dụng khi đã được duyệt) */}
-        {isApproved && (
+        {isApproved && onToggleDisplayStatus && (
           <Button
             variant="outline"
             className="w-full h-auto py-3 font-semibold"
@@ -122,24 +134,26 @@ export default function PostStatusCard({
         )}
 
         {/* Đánh dấu đã thuê / còn trống (độc lập với status) */}
-        <Button
-          variant="secondary"
-          className="w-full h-auto py-3 text-primary font-semibold"
-          disabled={isUpdatingRented}
-          onClick={() => onToggleRented(!isRented)}
-        >
-          {isRented ? (
-            <>
-              <RotateCcw className="size-4" />
-              Đánh dấu là Còn trống
-            </>
-          ) : (
-            <>
-              <Check className="size-4" />
-              Đánh dấu là Đã thuê
-            </>
-          )}
-        </Button>
+        {onToggleRented && (
+          <Button
+            variant="secondary"
+            className="w-full h-auto py-3 text-primary font-semibold"
+            disabled={isUpdatingRented}
+            onClick={() => onToggleRented(!isRented)}
+          >
+            {isRented ? (
+              <>
+                <RotateCcw className="size-4" />
+                Đánh dấu là Còn trống
+              </>
+            ) : (
+              <>
+                <Check className="size-4" />
+                Đánh dấu là Đã thuê
+              </>
+            )}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

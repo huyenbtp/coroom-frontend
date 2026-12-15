@@ -312,8 +312,11 @@ export default function MyPostDetailPage() {
 
           <RoomLocation
             address={room.address}
+            ward={room.ward}
             district={room.district}
             city={room.city}
+            latitude={room.latitude}
+            longitude={room.longitude}
           />
         </div>
 
