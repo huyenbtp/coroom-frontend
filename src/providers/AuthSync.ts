@@ -6,6 +6,7 @@ import { useSession } from "@/features/auth/hooks/useSession";
 
 const PUBLIC_PATHS = [
   "/login",
+  "/login-required",
   "/register",
   "/forgot-password",
   "/verify-otp",
@@ -28,7 +29,8 @@ export function AuthSync() {
 
     // If auth failed (after retries) and we are not loading -> Redirect
     if (isError && !isLoading) {
-      router.replace("/login");
+      const query = pathname ? `?redirect=${encodeURIComponent(pathname)}` : "";
+      router.replace(`/login-required${query}`);
     }
   }, [isError, isLoading, pathname, router]);
 

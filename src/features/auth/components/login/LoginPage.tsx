@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LoginForm } from "@/features/auth/components/login/LoginForm";
 import { CoroomLogo } from "@/components/shared/CoroomLogo";
@@ -10,9 +10,12 @@ import { LoginPayload, loginSchema } from "../../schemas/login.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ApiError } from "@/lib/api/api-error";
 import NotificationDialog from "@/components/shared/NotificationDialog";
+import { getSafeRedirectPath } from "../login-required/LoginRequiredPage";
 
 export function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const safeRedirect = getSafeRedirectPath(searchParams.get("redirect"));
   const [alertVisible, setAlertVisible] = useState(false);
 
   const { mutate, isPending } = useLogin();
@@ -28,10 +31,15 @@ export function LoginPage() {
   const onSubmit = (values: LoginPayload) => {
     mutate(values, {
       onSuccess: (data) => {
+        if (safeRedirect) {
+          router.replace(safeRedirect);
+          return;
+        }
+
         const role = data.user.role;
 
         if (role === "ADMIN") {
-          router.replace("/admin")
+          router.replace("/admin");
         } else {
           router.replace("/home");
         }
