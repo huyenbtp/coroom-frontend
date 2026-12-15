@@ -27,7 +27,7 @@ import {
   RoomSortBy,
   RoomType,
 } from "@/features/rooms/rooms.types";
-import type { AdminRoomFilterValues } from "../../admin.types";
+import type { AdminRoomFilterValues } from "@/features/admin/admin.types";
 
 export const ROOM_APPROVAL_OPTIONS: {
   label: string;

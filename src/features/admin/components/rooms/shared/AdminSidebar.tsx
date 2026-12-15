@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { useAuthStore } from "@/stores/auth.store";
-import { MOCK_ADMIN_PROFILE } from "../admin.mock";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 
 interface NavItem {

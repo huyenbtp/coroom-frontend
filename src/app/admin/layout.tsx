@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AdminHeader } from "@/features/admin/components/AdminHeader";
-import { AdminSidebar } from "@/features/admin/components/AdminSidebar";
+import { AdminHeader } from "@/features/admin/components/rooms/shared/AdminHeader";
+import { AdminSidebar } from "@/features/admin/components/rooms/shared/AdminSidebar";
 
 export default function AdminLayout({
   children,

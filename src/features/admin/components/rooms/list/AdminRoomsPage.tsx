@@ -32,15 +32,15 @@ import type {
   AdminRoomFilterValues,
   AdminRoomQuery,
   AdminUser,
-} from "../../admin.types";
+} from "@/features/admin/admin.types";
 import {
   useAdminRooms,
   useAdminUsers,
-} from "../../hooks/useAdminRooms";
+} from "@/features/admin/hooks/useAdminRooms";
 import {
   AdminRoomsFilterDialog,
   ROOM_SORT_OPTIONS,
-} from "./AdminRoomsFilterDialog";
+} from "../shared/AdminRoomsFilterDialog";
 import { AdminRoomsTable } from "./AdminRoomsTable";
 import { POST_STATUS_OPTIONS } from "@/features/rooms/components/listing/MyPostsFilter";
 import { getApprovalStatusLabel, getPostStatusLabel } from "@/features/rooms/components/listing/MyPostCard";

@@ -4,7 +4,6 @@ import { Bell, Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuthStore } from "@/stores/auth.store";
-import { MOCK_ADMIN_PROFILE } from "../admin.mock";
 import { CoroomLogo } from "@/components/shared/CoroomLogo";
 import { UserDropdown } from "@/components/shared/UserDropdown";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,7 @@ interface AdminHeaderProps {
 export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
   const { user } = useAuthStore();
 
-  const adminName = user?.fullName || MOCK_ADMIN_PROFILE.fullName;
+  const adminName = user?.fullName || "Admin";
 
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b bg-background px-4 py-3.5 sm:px-8 lg:gap-6">

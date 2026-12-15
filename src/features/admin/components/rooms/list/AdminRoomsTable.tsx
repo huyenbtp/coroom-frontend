@@ -30,7 +30,7 @@ import {
   RoomApprovalStatus,
   type PaginationMeta,
 } from "@/features/rooms/rooms.types";
-import type { AdminRoomItem } from "../../admin.types";
+import type { AdminRoomItem } from "@/features/admin/admin.types";
 import {
   getApprovalStatusBadge,
   getPostStatusBadge,

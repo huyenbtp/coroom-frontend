@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AdminRoomsPage } from "@/features/admin/components/rooms/AdminRoomsPage";
+import { AdminRoomsPage } from "@/features/admin/components/rooms/list/AdminRoomsPage";
 
 export default function Page() {
   return (
