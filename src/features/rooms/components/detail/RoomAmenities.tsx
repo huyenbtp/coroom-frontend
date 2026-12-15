@@ -1,4 +1,4 @@
-import SectionCard from "@/components/shared/SectionCard";
+import { Check } from "lucide-react";
 import { Amenity } from "../../rooms.types";
 import { AMENITY_ICONS } from "@/lib/amenity-icon";
 
@@ -10,26 +10,30 @@ export default function RoomAmenities({
   data = [],
 }: RoomAmenitiesProps) {
   return (
-    <SectionCard title="Tiện nghi">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {data.map((item) => {
-          const Icon = AMENITY_ICONS[item.icon];
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {data.map((item) => {
+        const Icon = item.icon
+          ? AMENITY_ICONS[item.icon]
+          : undefined;
 
-          return (
-            <div
-              key={item.name}
-              className="flex items-center gap-3 rounded-lg bg-input px-3 py-2.5"
-            >
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+        return (
+          <div
+            key={item.name}
+            className="flex items-center gap-3 rounded-lg bg-input px-3 py-2.5"
+          >
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+              {Icon ? (
                 <Icon className="size-4" />
-              </div>
-              <span className="text-xs font-medium">
-                {item.name}
-              </span>
+              ) : (
+                <Check className="size-4" />
+              )}
             </div>
-          );
-        })}
-      </div>
-    </SectionCard>
+            <span className="text-xs font-semibold">
+              {item.name}
+            </span>
+          </div>
+        );
+      })}
+    </div>
   );
 }

@@ -36,6 +36,7 @@ export type ModerationStatus =
 export const RoomSortBy = {
   RELEVANCE: "relevance",
   NEWEST: "newest",
+  OLDEST: "oldest",
   PRICE_ASC: "price_asc",
   PRICE_DESC: "price_desc",
 } as const;
@@ -190,6 +191,7 @@ export interface MyPostDetail {
 
 export interface RoomImage {
   id: string;
+  roomId?: string;
   imageUrl: string;
   isCover: boolean;
 }

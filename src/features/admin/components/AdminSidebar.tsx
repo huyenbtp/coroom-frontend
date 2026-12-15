@@ -155,7 +155,7 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
 
   return (
     <>
-      <aside className="sticky top-[88px] hidden w-[300px] shrink-0 flex-col self-start rounded-xl border border-border-soft bg-card px-3 py-6 lg:flex">
+      <aside className="sticky top-[88px] hidden w-[300px] shrink-0 flex-col self-start rounded-xl border border-border-soft bg-card px-3 py-6 xl:flex">
         {content}
       </aside>
 

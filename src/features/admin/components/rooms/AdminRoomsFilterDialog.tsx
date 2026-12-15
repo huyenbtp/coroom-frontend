@@ -48,6 +48,7 @@ export const ROOM_TYPE_OPTIONS: { label: string; value: RoomType }[] = [
 export const ROOM_SORT_OPTIONS: { label: string; value: RoomSortBy }[] = [
   { label: "Cập nhật gần nhất", value: RoomSortBy.RELEVANCE },
   { label: "Mới đăng nhất", value: RoomSortBy.NEWEST },
+  { label: "Đăng sớm nhất", value: RoomSortBy.OLDEST },
   { label: "Giá thấp đến cao", value: RoomSortBy.PRICE_ASC },
   { label: "Giá cao đến thấp", value: RoomSortBy.PRICE_DESC },
 ];

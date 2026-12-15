@@ -306,7 +306,9 @@ export default function MyPostDetailPage() {
             </p>
           </SectionCard>
 
-          <RoomAmenities data={room.amenities} />
+          <SectionCard title="Tiện nghi">
+            <RoomAmenities data={room.amenities} />
+          </SectionCard>
 
           <RoomLocation
             address={room.address}

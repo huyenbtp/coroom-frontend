@@ -2,14 +2,13 @@
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { getRoomTypeLabel } from "../listing/RoomsFilter";
 import { RoomDetail } from "../../rooms.types";
+import { AdminRoomDetail } from "@/features/admin/admin.types";
 
 interface RoomInformationProps {
-  data: RoomDetail;
+  data: RoomDetail | AdminRoomDetail;
 }
 export default function RoomInformation({
   data

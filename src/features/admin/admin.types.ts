@@ -65,6 +65,7 @@ export interface PaginatedAdminUsers {
 import type {
   PaginationMeta,
   RoomApprovalStatus,
+  RoomImage,
   RoomModerationLog,
   RoomSortBy,
   RoomStatus,
@@ -77,18 +78,26 @@ export interface AdminRoomItem {
   publicId: string;
   landlordId: string;
   posterNameSnapshot: string;
-  posterAvatarSnapshot?: string;
+  posterAvatarSnapshot?: string | null;
   title: string;
   type: RoomType;
+  description?: string | null;
   price: number | string;
   area: number;
   address: string;
   ward?: string | null;
   district?: string | null;
   city: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  maxOccupants?: number;
+  allowSmoking?: boolean;
+  allowPets?: boolean;
+  images?: RoomImage[];
   approvalStatus: RoomApprovalStatus;
   status: RoomStatus;
   isRented: boolean;
+  rejectionReason?: string | null;
   createdAt: string;
   updatedAt: string;
 }
