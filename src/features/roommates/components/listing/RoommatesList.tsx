@@ -1,7 +1,7 @@
 "use client"
 
 import { RoommateCard } from "./RoommateCard";
-import { Roommate } from "../roommates.types";
+import { Roommate } from "../../roommates.types";
 import { cn } from "cn";
 
 interface RoommatesListProps {

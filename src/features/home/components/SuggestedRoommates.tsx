@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { Roommate } from "../../roommates/roommates.types";
 import { Button } from "@/components/ui/button";
-import { RoommatesList } from "@/features/roommates/components/RoommatesList";
+import { RoommatesList } from "@/features/roommates/components/listing/RoommatesList";
 
 const roommates: Roommate[] = [
   {
