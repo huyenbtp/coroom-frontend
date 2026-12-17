@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import dayjs from "dayjs";
 import {
   AlertCircle,
@@ -19,6 +18,7 @@ import {
   Volume2,
   Users,
   Wallet,
+  SendHorizonal,
 } from "lucide-react";
 
 import { UserAvatar } from "@/components/shared/UserAvatar";
@@ -35,7 +35,7 @@ import { ApiError } from "@/lib/api/api-error";
 import { cn, getNameInitials } from "@/lib/utils";
 
 import { useMatchCompatibility } from "../../hooks/useRoommateMatches";
-import type { RankedMatchItem } from "../../roommates.types";
+import type { MatchBreakdown, RankedMatchItem } from "../../roommates.types";
 import {
   DEALBREAKER_LABELS,
   GUEST_FREQUENCY_LABELS,
@@ -59,12 +59,23 @@ interface RoommateDetailDialogProps {
   item: RankedMatchItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenSendConnect: () => void;
 }
+
+const BREAKDOWN_WEIGHT_MAP: Record<keyof MatchBreakdown, string> =
+  MATCH_BREAKDOWN_ITEMS.reduce(
+    (acc, item) => {
+      acc[item.key] = item.weightLabel;
+      return acc;
+    },
+    {} as Record<keyof MatchBreakdown, string>
+  );
 
 export default function RoommateDetailDialog({
   item,
   open,
   onOpenChange,
+  onOpenSendConnect,
 }: RoommateDetailDialogProps) {
   const profileId = item?.profile.id ?? null;
 
@@ -107,9 +118,64 @@ export default function RoommateDetailDialog({
       ? compatibilityError.message
       : "Không thể tải phân tích chi tiết độ tương hợp lúc này.";
 
+  const getCriterionScore = (key: keyof MatchBreakdown) => {
+    if (!compatibility) return null;
+    const rawValue = compatibility.breakdown[key] ?? 0;
+    const value = Math.max(0, Math.min(100, Math.round(rawValue)));
+    return {
+      value,
+      tier: getMatchScoreTier(value),
+    };
+  };
+
+  const renderScoreValue = (key: keyof MatchBreakdown) => {
+    if (isLoadingCompatibility) {
+      return (
+        <span className="h-4 w-9 shrink-0 animate-pulse rounded bg-accent" />
+      );
+    }
+    const scoreInfo = getCriterionScore(key);
+    if (!scoreInfo) return null;
+    return (
+      <span
+        className={cn(
+          "shrink-0 text-xs font-extrabold",
+          scoreInfo.tier.accentTextClass
+        )}
+      >
+        {scoreInfo.value}/100
+      </span>
+    );
+  };
+
+  const renderScoreBar = (key: keyof MatchBreakdown) => {
+    if (isLoadingCompatibility) {
+      return (
+        <div className="mt-auto pt-2.5">
+          <div className="h-1.5 w-full animate-pulse rounded-full bg-accent" />
+        </div>
+      );
+    }
+    const scoreInfo = getCriterionScore(key);
+    if (!scoreInfo) return null;
+    return (
+      <div className="mt-auto pt-2.5">
+        <div className="h-1.5 overflow-hidden rounded-full bg-accent">
+          <div
+            className={cn(
+              "h-full rounded-full transition-all duration-500",
+              scoreInfo.tier.barClass
+            )}
+            style={{ width: `${scoreInfo.value}%` }}
+          />
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] gap-0 overflow-hidden rounded-2xl border border-border-soft bg-card p-0 sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] gap-0 overflow-hidden rounded-2xl border border-border-soft bg-card p-0 sm:max-w-3xl">
         {/* Scrollable inner wrapper */}
         <div className="max-h-[calc(90vh-4.5rem)] overflow-y-auto scrollbar-none">
           {/* Header with pastel atmosphere */}
@@ -173,35 +239,44 @@ export default function RoommateDetailDialog({
             </DialogHeader>
           </div>
 
-          <div className="space-y-8 p-6">
+          <div className="space-y-10 p-6">
             {/* Key logistics */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border-soft bg-input/60 p-3.5">
+              <div className="flex flex-col rounded-xl border border-border-soft bg-input/60 p-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                   <MapPin className="size-3.5 text-primary" />
                   Khu vực mong muốn
                 </p>
-                <p className="mt-1 text-sm font-bold text-foreground">
+                <p className="mt-2 text-sm font-bold text-foreground">
                   {locationText}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border-soft bg-input/60 p-3.5">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                  <Wallet className="size-3.5 text-primary" />
-                  Ngân sách / tháng
-                </p>
-                <p className="mt-1 text-sm font-bold text-primary-dark">
+              <div className="flex flex-col rounded-xl border border-border-soft bg-input/60 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                    <Wallet className="size-3.5 text-primary" />
+                    <span>
+                      Ngân sách{" "}
+                      <span className="font-normal">
+                        ({BREAKDOWN_WEIGHT_MAP.budget})
+                      </span>
+                    </span>
+                  </p>
+                  {renderScoreValue("budget")}
+                </div>
+                <p className="mt-2 text-sm font-bold text-primary-dark">
                   {budgetText}
                 </p>
+                {renderScoreBar("budget")}
               </div>
 
-              <div className="rounded-xl border border-border-soft bg-input/60 p-3.5">
+              <div className="flex flex-col rounded-xl border border-border-soft bg-input/60 p-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                   <Calendar className="size-3.5 text-primary" />
                   Dự kiến chuyển vào
                 </p>
-                <p className="mt-1 text-sm font-bold text-foreground">
+                <p className="mt-2 text-sm font-bold text-foreground">
                   {moveInText ?? "Linh hoạt"}
                 </p>
               </div>
@@ -235,30 +310,21 @@ export default function RoommateDetailDialog({
               </div>
             )}
 
-            {/* Detailed 9-factor compatibility breakdown */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                  <SlidersHorizontal className="size-4 text-primary" />
+            {/* Detailed lifestyle traits combined with compatibility weights & scores */}
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row justify-between gap-2">
+                <h4 className="flex gap-1.5 text-sm font-bold text-foreground">
+                  <SlidersHorizontal className="mt-0.5 size-4 text-primary" />
                   Phân tích độ tương đồng theo 9 tiêu chí
                 </h4>
                 {compatibility && (
-                  <span className="text-xs font-semibold text-muted-foreground">
+                  <span className="text-sm font-semibold text-muted-foreground">
                     Tổng điểm: {compatibility.exactScore.toFixed(1)}%
                   </span>
                 )}
               </div>
 
-              {isLoadingCompatibility ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {Array.from({ length: 6 }).map((_, idx) => (
-                    <div
-                      key={idx}
-                      className="h-14 animate-pulse rounded-xl border border-border-soft bg-muted/60"
-                    />
-                  ))}
-                </div>
-              ) : isCompatibilityError ? (
+              {isCompatibilityError && (
                 <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-border-soft bg-error/70 p-4 text-error-foreground sm:flex-row sm:items-center">
                   <div className="flex items-center gap-2.5 text-xs font-medium">
                     <AlertCircle className="size-4 shrink-0" />
@@ -275,78 +341,35 @@ export default function RoommateDetailDialog({
                     Thử lại
                   </Button>
                 </div>
-              ) : compatibility ? (
-                <div className="space-y-3">
-                  {compatibility.failedDealbreakers.length > 0 && (
-                    <div className="rounded-xl border border-border-soft bg-warning p-3.5 text-warning-foreground">
-                      <p className="flex items-center gap-1.5 text-xs font-bold">
-                        <AlertTriangle className="size-4 shrink-0" />
-                        Lưu ý tiêu chí chưa khớp hoàn toàn
-                      </p>
-                      <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-xs">
-                        {compatibility.failedDealbreakers.map((code) => (
-                          <li key={code}>
-                            {DEALBREAKER_LABELS[code] ?? code}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+              )}
 
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {MATCH_BREAKDOWN_ITEMS.map(({ key, label, weightLabel }) => {
-                      const rawValue = compatibility.breakdown[key] ?? 0;
-                      const value = Math.max(0, Math.min(100, Math.round(rawValue)));
-                      const itemTier = getMatchScoreTier(value);
-
-                      return (
-                        <div
-                          key={key}
-                          className="rounded-xl border border-border-soft bg-card p-3"
-                        >
-                          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
-                            <span className="font-semibold text-foreground">
-                              {label}
-                              <span className="ml-1.5 font-normal text-muted-foreground">
-                                ({weightLabel})
-                              </span>
-                            </span>
-                            <span
-                              className={cn(
-                                "font-extrabold",
-                                itemTier.accentTextClass
-                              )}
-                            >
-                              {value}%
-                            </span>
-                          </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-accent">
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all duration-500",
-                                itemTier.barClass
-                              )}
-                              style={{ width: `${value}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-
-            {/* Detailed lifestyle traits */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-bold text-foreground">
-                Thói quen & lối sống chi tiết
-              </h4>
-              <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                  <p className="font-semibold text-muted-foreground">
-                    Giờ giấc sinh hoạt
+              {compatibility && compatibility.failedDealbreakers.length > 0 && (
+                <div className="rounded-xl border border-border-soft bg-warning p-3.5 text-warning-foreground">
+                  <p className="flex items-center gap-1.5 text-xs font-bold">
+                    <AlertTriangle className="size-4 shrink-0" />
+                    Lưu ý tiêu chí chưa khớp hoàn toàn
                   </p>
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-xs">
+                    {compatibility.failedDealbreakers.map((code) => (
+                      <li key={code}>
+                        {DEALBREAKER_LABELS[code] ?? code}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-muted-foreground">
+                      Giờ giấc sinh hoạt{" "}
+                      <span className="font-normal">
+                        ({BREAKDOWN_WEIGHT_MAP.sleepSchedule})
+                      </span>
+                    </p>
+                    {renderScoreValue("sleepSchedule")}
+                  </div>
                   <p className="mt-1 text-sm font-bold text-foreground">
                     {sleepOption?.label ?? "Giờ giấc cân bằng"}
                   </p>
@@ -355,29 +378,45 @@ export default function RoommateDetailDialog({
                       {sleepOption.subtitle}
                     </p>
                   )}
+                  {renderScoreBar("sleepSchedule")}
                 </div>
 
-                <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                  <p className="font-semibold text-muted-foreground">
-                    Mức độ gọn gàng ({profile.cleanlinessLevel}/5)
-                  </p>
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-muted-foreground">
+                      Mức độ gọn gàng ({profile.cleanlinessLevel}/5){" "}
+                      <span className="font-normal">
+                        ({BREAKDOWN_WEIGHT_MAP.cleanliness})
+                      </span>
+                    </p>
+                    {renderScoreValue("cleanliness")}
+                  </div>
                   <p className="mt-1 text-sm font-bold text-foreground">
                     {cleanliness.label}
                   </p>
                   <p className="mt-0.5 text-accent-foreground">
                     {cleanliness.description}
                   </p>
+                  {renderScoreBar("cleanliness")}
                 </div>
 
-                <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                  <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                    {profile.smoking ? (
-                      <Cigarette className="size-3.5" />
-                    ) : (
-                      <CigaretteOff className="size-3.5 text-success1" />
-                    )}
-                    Hút thuốc
-                  </p>
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      {profile.smoking ? (
+                        <Cigarette className="size-3.5" />
+                      ) : (
+                        <CigaretteOff className="size-3.5 text-success1" />
+                      )}
+                      <span>
+                        Hút thuốc{" "}
+                        <span className="font-normal">
+                          ({BREAKDOWN_WEIGHT_MAP.smoking})
+                        </span>
+                      </span>
+                    </p>
+                    {renderScoreValue("smoking")}
+                  </div>
                   <p className="mt-1 text-sm font-bold text-foreground">
                     {profile.smoking ? "Có hút thuốc" : "Không hút thuốc"}
                   </p>
@@ -388,13 +427,22 @@ export default function RoommateDetailDialog({
                         : "Không muốn ở cùng người hút thuốc"}
                     </p>
                   )}
+                  {renderScoreBar("smoking")}
                 </div>
 
-                <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                  <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                    <PawPrint className="size-3.5 text-primary" />
-                    Thú cưng
-                  </p>
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <PawPrint className="size-3.5 text-primary" />
+                      <span>
+                        Thú cưng{" "}
+                        <span className="font-normal">
+                          ({BREAKDOWN_WEIGHT_MAP.pet})
+                        </span>
+                      </span>
+                    </p>
+                    {renderScoreValue("pet")}
+                  </div>
                   <p className="mt-1 text-sm font-bold text-foreground">
                     {petText}
                   </p>
@@ -403,64 +451,99 @@ export default function RoommateDetailDialog({
                       ? "Thoải mái sống chung với thú cưng"
                       : "Ưu tiên phòng không có thú cưng"}
                   </p>
+                  {renderScoreBar("pet")}
                 </div>
 
                 {typeof profile.noiseTolerance === "number" && (
-                  <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                      <Volume2 className="size-3.5 text-primary" />
-                      Mức chịu tiếng ồn ({profile.noiseTolerance}/5)
-                    </p>
+                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                        <Volume2 className="size-3.5 text-primary" />
+                        <span>
+                          Mức chịu tiếng ồn ({profile.noiseTolerance}/5){" "}
+                          <span className="font-normal">
+                            ({BREAKDOWN_WEIGHT_MAP.noiseTolerance})
+                          </span>
+                        </span>
+                      </p>
+                      {renderScoreValue("noiseTolerance")}
+                    </div>
                     <p className="mt-1 text-sm font-bold text-foreground">
                       {NOISE_TOLERANCE_LABELS[profile.noiseTolerance] ??
                         `Mức ${profile.noiseTolerance}/5`}
                     </p>
+                    {renderScoreBar("noiseTolerance")}
                   </div>
                 )}
 
                 {typeof profile.guestFrequency === "number" && (
-                  <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                      <Users className="size-3.5 text-primary" />
-                      Tần suất tiếp khách ({profile.guestFrequency}/5)
-                    </p>
+                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                        <Users className="size-3.5 text-primary" />
+                        <span>
+                          Tần suất tiếp khách ({profile.guestFrequency}/5){" "}
+                          <span className="font-normal">
+                            ({BREAKDOWN_WEIGHT_MAP.guestFrequency})
+                          </span>
+                        </span>
+                      </p>
+                      {renderScoreValue("guestFrequency")}
+                    </div>
                     <p className="mt-1 text-sm font-bold text-foreground">
                       {GUEST_FREQUENCY_LABELS[profile.guestFrequency] ??
                         `Mức ${profile.guestFrequency}/5`}
                     </p>
+                    {renderScoreBar("guestFrequency")}
                   </div>
                 )}
 
                 {typeof profile.socialLevel === "number" && (
-                  <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                    <p className="font-semibold text-muted-foreground">
-                      Mức độ giao tiếp ({profile.socialLevel}/5)
-                    </p>
+                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-muted-foreground">
+                        Mức độ giao tiếp ({profile.socialLevel}/5){" "}
+                        <span className="font-normal">
+                          ({BREAKDOWN_WEIGHT_MAP.socialLevel})
+                        </span>
+                      </p>
+                      {renderScoreValue("socialLevel")}
+                    </div>
                     <p className="mt-1 text-sm font-bold text-foreground">
                       {SOCIAL_LEVEL_LABELS[profile.socialLevel] ??
                         `Mức ${profile.socialLevel}/5`}
                     </p>
+                    {renderScoreBar("socialLevel")}
                   </div>
                 )}
 
                 {typeof profile.cooks === "boolean" && (
-                  <div className="rounded-xl border border-border-soft bg-muted/40 p-3">
-                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                      <Utensils className="size-3.5 text-primary" />
-                      Thói quen nấu ăn
-                    </p>
+                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                        <Utensils className="size-3.5 text-primary" />
+                        <span>
+                          Thói quen nấu ăn{" "}
+                          <span className="font-normal">
+                            ({BREAKDOWN_WEIGHT_MAP.cooking})
+                          </span>
+                        </span>
+                      </p>
+                      {renderScoreValue("cooking")}
+                    </div>
                     <p className="mt-1 text-sm font-bold text-foreground">
                       {profile.cooks
                         ? "Thường xuyên nấu ăn tại nhà"
                         : "Ít nấu ăn / ăn ngoài"}
                     </p>
+                    {renderScoreBar("cooking")}
                   </div>
                 )}
               </div>
             </div>
 
             {/* Bio */}
-            <div className="space-y-2 border-t border-border-soft pt-4">
+            <div className="space-y-3 border-t border-border-soft py-6">
               <h4 className="text-sm font-bold text-foreground">
                 Giới thiệu bản thân
               </h4>
@@ -479,18 +562,20 @@ export default function RoommateDetailDialog({
 
         <DialogFooter className="mx-0 mb-0 flex-row items-center justify-between gap-2 border-t border-border-soft bg-muted/40 px-6 py-3.5">
           <Button
-            asChild
-            variant="outline"
-            className="h-10 rounded-xl px-4 font-semibold"
-          >
-            <Link href="/roommates/profile">Cập nhật hồ sơ của tôi</Link>
-          </Button>
-          <Button
             type="button"
+            variant="outline"
             onClick={() => onOpenChange(false)}
             className="h-10 rounded-xl px-5 font-bold"
           >
             Đóng
+          </Button>
+          <Button
+            type="button"
+            onClick={() => onOpenSendConnect()}
+            className="h-10 rounded-xl px-5 font-bold"
+          >
+            Gửi kết nối
+            <SendHorizonal />
           </Button>
         </DialogFooter>
       </DialogContent>

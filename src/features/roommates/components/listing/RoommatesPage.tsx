@@ -719,6 +719,7 @@ export default function RoommatesPage() {
         item={selectedMatch}
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
+        onOpenSendConnect={() => { }}
       />
     </div>
   );
