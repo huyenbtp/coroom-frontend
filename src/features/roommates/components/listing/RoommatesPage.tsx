@@ -48,6 +48,7 @@ import NoProfilePrompt from "./NoProfilePrompt";
 import RoommateDetailDialog from "./RoommateDetailDialog";
 import RoommateMatchCard from "./RoommateMatchCard";
 import RoommatesPageSkeleton from "./RoommatesPageSkeleton";
+import SendConnectDialog from "./SendConnectDialog";
 
 const PAGE_SIZE = 12;
 
@@ -84,6 +85,7 @@ export default function RoommatesPage() {
     null
   );
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isConnectOpen, setIsConnectOpen] = useState(false);
   const [resumeError, setResumeError] = useState<string | null>(null);
 
   const {
@@ -719,7 +721,17 @@ export default function RoommatesPage() {
         item={selectedMatch}
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
-        onOpenSendConnect={() => { }}
+        onOpenSendConnect={() => {
+          setIsDetailOpen(false);
+          setIsConnectOpen(true);
+        }}
+      />
+
+      {/* Send Connection Greeting Dialog */}
+      <SendConnectDialog
+        item={selectedMatch}
+        open={isConnectOpen}
+        onOpenChange={setIsConnectOpen}
       />
     </div>
   );
