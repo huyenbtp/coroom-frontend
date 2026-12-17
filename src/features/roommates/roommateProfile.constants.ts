@@ -3,6 +3,10 @@ import {
   GenderPreference,
   PetType,
   SleepSchedule,
+  type DealbreakerCode,
+  type MatchBreakdown,
+  type MatchHighlightCode,
+  type RoommateProfile,
 } from "./roommates.types";
 
 export const SUGGESTED_PROVINCES = [
@@ -160,4 +164,159 @@ export function getCleanlinessInfo(level?: number) {
     CLEANLINESS_LEVELS.find((item) => item.level === level) ??
     CLEANLINESS_LEVELS[2]
   );
+}
+
+export const MIN_SCORE_FILTER_OPTIONS = [
+  { value: 0, label: "Tất cả" },
+  { value: 60, label: "Từ 60%+" },
+  { value: 75, label: "Từ 75%+" },
+  { value: 85, label: "Từ 85%+" },
+] as const;
+
+export const MATCH_HIGHLIGHT_META: Record<
+  MatchHighlightCode,
+  { label: string; badgeClass: string }
+> = {
+  BUDGET_OVERLAP: {
+    label: "Ngân sách tương đồng",
+    badgeClass: "bg-secondary text-secondary-foreground",
+  },
+  SIMILAR_CLEANLINESS: {
+    label: "Cùng mức gọn gàng",
+    badgeClass: "bg-mint text-success-foreground",
+  },
+  SAME_SLEEP_SCHEDULE: {
+    label: "Cùng giờ giấc sinh hoạt",
+    badgeClass: "bg-lavender text-primary-dark",
+  },
+  COMPATIBLE_NOISE: {
+    label: "Hợp mức độ yên tĩnh",
+    badgeClass: "bg-sky text-primary-dark",
+  },
+  COMPATIBLE_GUESTS: {
+    label: "Hợp tần suất tiếp khách",
+    badgeClass: "bg-pink text-primary-dark",
+  },
+  SIMILAR_SOCIAL_LEVEL: {
+    label: "Hợp mức độ giao tiếp",
+    badgeClass: "bg-purple text-primary-dark",
+  },
+  NON_SMOKING_MATCH: {
+    label: "Không hút thuốc",
+    badgeClass: "bg-success text-success-foreground",
+  },
+  PET_FRIENDLY_MATCH: {
+    label: "Thân thiện thú cưng",
+    badgeClass: "bg-sky text-primary-dark",
+  },
+  BOTH_COOK: {
+    label: "Thích nấu ăn",
+    badgeClass: "bg-mint text-success-foreground",
+  },
+};
+
+export const DEALBREAKER_LABELS: Record<DealbreakerCode, string> = {
+  SAME_USER: "Cùng một tài khoản",
+  NOT_FINDING: "Hồ sơ đang tạm ẩn",
+  DIFFERENT_LOCATION: "Khác khu vực mong muốn",
+  GENDER_MISMATCH: "Chưa khớp ưu tiên giới tính",
+  SMOKING_INCOMPATIBLE: "Chưa khớp tiêu chí hút thuốc",
+  PET_INCOMPATIBLE: "Chưa khớp tiêu chí thú cưng",
+  BUDGET_OUT_OF_RANGE: "Ngân sách chênh lệch vượt ngưỡng",
+};
+
+export const MATCH_BREAKDOWN_ITEMS: ReadonlyArray<{
+  key: keyof MatchBreakdown;
+  label: string;
+  weightLabel: string;
+}> = [
+    { key: "budget", label: "Ngân sách", weightLabel: "25%" },
+    { key: "cleanliness", label: "Mức độ gọn gàng", weightLabel: "15%" },
+    { key: "sleepSchedule", label: "Giờ giấc sinh hoạt", weightLabel: "10%" },
+    { key: "noiseTolerance", label: "Mức chịu tiếng ồn", weightLabel: "10%" },
+    { key: "guestFrequency", label: "Tần suất tiếp khách", weightLabel: "10%" },
+    { key: "socialLevel", label: "Mức độ giao tiếp", weightLabel: "10%" },
+    { key: "pet", label: "Thú cưng", weightLabel: "10%" },
+    { key: "smoking", label: "Thói quen hút thuốc", weightLabel: "5%" },
+    { key: "cooking", label: "Thói quen nấu ăn", weightLabel: "5%" },
+  ];
+
+export const NOISE_TOLERANCE_LABELS: Record<number, string> = {
+  1: "Ưa yên tĩnh tuyệt đối",
+  2: "Thích không gian yên tĩnh",
+  3: "Chịu ồn mức vừa phải",
+  4: "Khá thoải mái với âm thanh",
+  5: "Rất thoải mái, không ngại ồn",
+};
+
+export const GUEST_FREQUENCY_LABELS: Record<number, string> = {
+  1: "Hầu như không mời khách",
+  2: "Hiếm khi có bạn ghé chơi",
+  3: "Thỉnh thoảng có bạn ghé",
+  4: "Khá thường xuyên đón bạn",
+  5: "Rất thích tụ tập bạn bè",
+};
+
+export const SOCIAL_LEVEL_LABELS: Record<number, string> = {
+  1: "Rất hướng nội, thích riêng tư",
+  2: "Khá kín đáo, tôn trọng không gian riêng",
+  3: "Hòa đồng, cân bằng riêng tư",
+  4: "Thân thiện, dễ trò chuyện",
+  5: "Rất hướng ngoại, thích kết nối",
+};
+
+export function getMatchScoreTier(score: number) {
+  if (score >= 85) {
+    return {
+      label: "Cực kỳ hợp vibe",
+      badgeClass: "bg-success text-success-foreground",
+      accentTextClass: "text-success1",
+      barClass: "bg-success1",
+    };
+  }
+  if (score >= 70) {
+    return {
+      label: "Rất phù hợp",
+      badgeClass: "bg-secondary text-secondary-foreground",
+      accentTextClass: "text-primary",
+      barClass: "bg-primary",
+    };
+  }
+  return {
+    label: "Khá phù hợp",
+    badgeClass: "bg-lavender text-primary-dark",
+    accentTextClass: "text-primary-dark",
+    barClass: "bg-primary-soft",
+  };
+}
+
+export function getPetBadgeText(petFriendly: boolean, petType: PetType): string {
+  if (petType && petType !== PetType.NONE) {
+    if (petType === PetType.OTHER) return "Nuôi thú cưng";
+    return `Nuôi ${getPetTypeLabel(petType).toLowerCase()}`;
+  }
+  return petFriendly ? "Thân thiện thú cưng" : "Không nuôi thú cưng";
+}
+
+export function getRoommateDisplayName(profile: RoommateProfile): string {
+  const fullName = profile.user?.fullName?.trim();
+  if (fullName) return fullName;
+  return "Bạn cùng phòng";
+}
+
+const AVATAR_SURFACE_CLASSES = [
+  "bg-secondary text-secondary-foreground",
+  "bg-lavender text-primary-dark",
+  "bg-mint text-success-foreground",
+  "bg-sky text-primary-dark",
+  "bg-pink text-primary-dark",
+  "bg-purple text-primary-dark",
+] as const;
+
+export function getAvatarToneClass(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_SURFACE_CLASSES[hash % AVATAR_SURFACE_CLASSES.length];
 }

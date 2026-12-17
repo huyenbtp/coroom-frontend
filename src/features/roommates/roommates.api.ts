@@ -3,6 +3,9 @@ import { ApiError } from "@/lib/api/api-error";
 import type {
   CreateRoommateProfileInput,
   DeleteRoommateProfileResponse,
+  MatchCompatibilityResponse,
+  MatchRecommendationsQuery,
+  PaginatedMatchRecommendations,
   PaginatedRoommateProfiles,
   RoommateProfile,
   RoommateProfileQuery,
@@ -64,6 +67,19 @@ const roommateProfileApi = {
   removeMine: () =>
     axios.delete<DeleteRoommateProfileResponse, DeleteRoommateProfileResponse>(
       "/matching/roommate-profiles/me"
+    ),
+
+  // SEEKER: danh sách roommate đề xuất xếp theo điểm matching score cao nhất
+  getRecommendations: (params?: MatchRecommendationsQuery) =>
+    axios.get<PaginatedMatchRecommendations, PaginatedMatchRecommendations>(
+      "/matching/recommendations",
+      { params }
+    ),
+
+  // SEEKER: xem chi tiết độ tương hợp 1-1 với một hồ sơ
+  getCompatibility: (profileId: string) =>
+    axios.get<MatchCompatibilityResponse, MatchCompatibilityResponse>(
+      `/matching/compatibility/${profileId}`
     ),
 };
 

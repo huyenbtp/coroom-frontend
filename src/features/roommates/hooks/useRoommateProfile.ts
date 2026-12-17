@@ -9,6 +9,7 @@ import type {
   RoommateProfile,
   UpdateRoommateProfileInput,
 } from "../roommates.types";
+import { roommateMatchKeys } from "./useRoommateMatches";
 
 export const roommateProfileKeys = {
   all: ["roommate-profiles"] as const,
@@ -45,6 +46,7 @@ export function useCreateRoommateProfile() {
     onSuccess: (created) => {
       queryClient.setQueryData(roommateProfileKeys.mine(), created);
       queryClient.invalidateQueries({ queryKey: roommateProfileKeys.all });
+      queryClient.invalidateQueries({ queryKey: roommateMatchKeys.all });
     },
   });
 }
@@ -58,6 +60,7 @@ export function useUpdateRoommateProfile() {
     onSuccess: (updated) => {
       queryClient.setQueryData(roommateProfileKeys.mine(), updated);
       queryClient.invalidateQueries({ queryKey: roommateProfileKeys.all });
+      queryClient.invalidateQueries({ queryKey: roommateMatchKeys.all });
     },
   });
 }
@@ -70,6 +73,7 @@ export function useDeleteRoommateProfile() {
     onSuccess: () => {
       queryClient.setQueryData(roommateProfileKeys.mine(), null);
       queryClient.invalidateQueries({ queryKey: roommateProfileKeys.all });
+      queryClient.invalidateQueries({ queryKey: roommateMatchKeys.all });
     },
   });
 }

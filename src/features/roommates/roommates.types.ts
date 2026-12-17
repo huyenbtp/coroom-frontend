@@ -38,6 +38,12 @@ export const PetType = {
 } as const;
 export type PetType = (typeof PetType)[keyof typeof PetType];
 
+export interface RoommateProfileUser {
+  id?: string;
+  fullName?: string;
+  avatarUrl?: string | null;
+}
+
 export interface RoommateProfile {
   id: string;
   userId: string;
@@ -47,9 +53,14 @@ export interface RoommateProfile {
   gender: Gender;
   genderPreference: GenderPreference;
   smoking: boolean;
+  acceptsSmoking?: boolean;
   petFriendly: boolean;
   petType: PetType;
   cleanlinessLevel: number;
+  cooks?: boolean;
+  guestFrequency?: number;
+  socialLevel?: number;
+  noiseTolerance?: number;
   sleepSchedule: SleepSchedule;
   provinceName: string;
   wardName: string;
@@ -57,6 +68,7 @@ export interface RoommateProfile {
   isFinding: boolean;
   createdAt: string;
   updatedAt: string;
+  user?: RoommateProfileUser;
 }
 
 export interface CreateRoommateProfileInput {
@@ -107,4 +119,71 @@ export interface PaginatedRoommateProfiles {
     total: number;
     totalPages: number;
   };
+}
+
+export type DealbreakerCode =
+  | "SAME_USER"
+  | "NOT_FINDING"
+  | "DIFFERENT_LOCATION"
+  | "GENDER_MISMATCH"
+  | "SMOKING_INCOMPATIBLE"
+  | "PET_INCOMPATIBLE"
+  | "BUDGET_OUT_OF_RANGE";
+
+export type MatchHighlightCode =
+  | "BUDGET_OVERLAP"
+  | "SIMILAR_CLEANLINESS"
+  | "SAME_SLEEP_SCHEDULE"
+  | "COMPATIBLE_NOISE"
+  | "COMPATIBLE_GUESTS"
+  | "SIMILAR_SOCIAL_LEVEL"
+  | "NON_SMOKING_MATCH"
+  | "PET_FRIENDLY_MATCH"
+  | "BOTH_COOK";
+
+export interface MatchBreakdown {
+  budget: number;
+  cleanliness: number;
+  sleepSchedule: number;
+  noiseTolerance: number;
+  guestFrequency: number;
+  socialLevel: number;
+  smoking: number;
+  pet: number;
+  cooking: number;
+}
+
+export interface RankedMatchItem {
+  profile: RoommateProfile;
+  score: number;
+  matchedHighlights: MatchHighlightCode[];
+  updatedAt: string;
+}
+
+export interface MatchRecommendationsQuery {
+  page?: number;
+  limit?: number;
+  minScore?: number;
+  strictBudget?: boolean;
+}
+
+export interface PaginatedMatchRecommendations {
+  data: RankedMatchItem[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface MatchCompatibilityResponse {
+  targetProfileId: string;
+  targetUserId: string;
+  isCompatible: boolean;
+  failedDealbreakers: DealbreakerCode[];
+  score: number;
+  exactScore: number;
+  breakdown: MatchBreakdown;
+  matchedHighlights: MatchHighlightCode[];
 }
