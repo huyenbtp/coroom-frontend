@@ -21,7 +21,7 @@ export default function BlockedPage() {
     <>
       <div>
         <div className="sm:hidden">
-          <BackButton />
+          <BackButton goTo="/connections" />
         </div>
         <h2 className="mt-2 text-lg font-extrabold tracking-tight sm:text-2xl">
           Đã chặn{" "}

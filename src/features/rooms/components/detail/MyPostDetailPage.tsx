@@ -229,7 +229,7 @@ export default function MyPostDetailPage() {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <BackButton />
+        <BackButton goTo="/my-posts" />
 
         <div className="flex flex-col sm:flex-row gap-2">
           <Button

@@ -89,7 +89,7 @@ export default function ConnectionsShell({ children }: ConnectionsShellProps) {
         aria-label="Sidebar điều hướng kết nối"
         className="hidden w-64 shrink-0 md:block lg:w-72"
       >
-        <BackButton />
+        <BackButton goTo="/roommates" />
 
         <div className="mt-4 rounded-xl border border-border-soft bg-card p-3 shadow-xs">
           <h1 className="text-lg font-extrabold tracking-tight text-foreground m-3 mb-4">

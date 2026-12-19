@@ -74,7 +74,7 @@ export default function ConnectionsPage() {
         aria-label="Điều hướng kết nối"
         className="mb-5 space-y-2 border-b border-border-soft bg-card pb-2 backdrop-blur md:hidden"
       >
-        <BackButton />
+        <BackButton goTo="/roommates" />
         <h1 className="text-xl font-extrabold">
           Kết nối
         </h1>

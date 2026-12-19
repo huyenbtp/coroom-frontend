@@ -70,7 +70,7 @@ export default function ConnectionRequestsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="sm:hidden">
-            <BackButton />
+            <BackButton goTo="/connections" />
           </div>
           <h2 className="mt-2 text-lg font-extrabold tracking-tight sm:text-2xl">
             Lời mời kết nối{" "}
