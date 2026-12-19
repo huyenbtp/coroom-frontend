@@ -44,7 +44,7 @@ export default function RoommateMatchCard({
   rank,
   onViewDetail,
 }: RoommateMatchCardProps) {
-  const { profile, score, matchedHighlights } = item;
+  const { profile, score } = item;
   const tier = getMatchScoreTier(score);
 
   const hasUserName = Boolean(profile.user?.fullName?.trim());
@@ -56,7 +56,7 @@ export default function RoommateMatchCard({
     .filter((part) => part?.trim())
     .join(", ");
   const budgetText = formatBudgetRange(profile.budgetMin, profile.budgetMax);
-  const moveInText = formatVietnameseDate(profile.moveInDate);
+  const moveInText = formatVietnameseDate(profile.moveInDate) || "Linh hoạt";
   const cleanliness = getCleanlinessInfo(profile.cleanlinessLevel);
   const sleepLabel = getSleepScheduleLabel(profile.sleepSchedule);
   const petText = getPetBadgeText(profile.petFriendly, profile.petType);
@@ -133,12 +133,10 @@ export default function RoommateMatchCard({
                   {displayName}
                 </h3>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                  {hasUserName && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-border-soft bg-card px-2 py-0.5 font-semibold text-foreground">
-                      <UserRound className="size-3 text-primary" />
-                      {genderLabel}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border-soft bg-card px-2 py-0.5 font-semibold text-foreground">
+                    <UserRound className="size-3 text-primary" />
+                    {genderLabel}
+                  </span>
                   <span className="rounded-full border border-border-soft bg-card px-2 py-0.5 font-medium text-accent-foreground">
                     Tìm: {genderPrefLabel}
                   </span>
@@ -167,12 +165,10 @@ export default function RoommateMatchCard({
             <span className="font-bold text-primary-dark">{budgetText}</span>
           </div>
 
-          {moveInText && (
-            <div className="flex items-center gap-2.5 text-xs text-accent-foreground">
-              <Calendar className="size-3.5 shrink-0 text-primary" />
-              <span>Dự kiến chuyển vào: {moveInText}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2.5 text-xs text-accent-foreground">
+            <Calendar className="size-3.5 shrink-0 text-primary" />
+            <span>Dự kiến chuyển vào: {moveInText}</span>
+          </div>
         </div>
 
         {/* Matched Highlights from Matching Engine 
@@ -218,7 +214,7 @@ export default function RoommateMatchCard({
           </span>
           {profile.cooks && (
             <span className="bg-warning py-1 px-3 rounded-full">
-               Thích nấu ăn
+              Thích nấu ăn
             </span>
           )}
         </div>
