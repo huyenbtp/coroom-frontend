@@ -34,7 +34,7 @@ export default function HomePage() {
         className={cn(
           "sticky top-0 z-50 transition-all",
           isScrolled
-            ? 'bg-background shadow-sm py-0'
+            ? 'bg-card shadow-sm py-0'
             : 'bg-transparent py-3'
         )}
       >

@@ -11,8 +11,8 @@ export default function DashboardLayout({
 }) {
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b bg-background sticky top-0 z-50">
+    <div className="min-h-screen overflow-auto scrollbar-gutter-stable">
+      <header className="border-b bg-card sticky top-0 z-50">
         <Suspense>
           <SiteHeader />
         </Suspense>
