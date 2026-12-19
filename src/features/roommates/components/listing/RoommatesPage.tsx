@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   Filter,
+  History,
   Loader2,
   MapPin,
   RefreshCw,
@@ -349,8 +350,18 @@ export default function RoommatesPage() {
             </p>
           </div>
 
-          {/* CTA button navigating to user's own roommate profile */}
+          {/* CTA buttons navigating to connections history & user's own roommate profile */}
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <Button
+              asChild
+              variant="outline"
+              className="h-11 rounded-xl px-4 font-semibold"
+            >
+              <Link href="/connections">
+                <History className="size-4" />
+                Tất cả kết nối
+              </Link>
+            </Button>
             <Button
               asChild
               className="h-11 px-5"
