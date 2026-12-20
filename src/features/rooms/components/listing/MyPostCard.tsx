@@ -11,7 +11,7 @@ import {
 import { cn } from "cn";
 import dayjs from "dayjs";
 import { MapPin, MoreVertical } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 interface MyPostCardProps {
   data: MyPost;
@@ -94,25 +94,21 @@ export const getRentedStatusBadge = (isRented: boolean) => (
 export default function MyPostCard({
   data,
 }: MyPostCardProps) {
-  const router = useRouter();
 
   const handleMore = () => {
-    router.push(`/my-posts/${data.publicId}`);
-  };
 
-  const handleViewDetail = () => {
-    router.push(`/my-posts/${data.publicId}`);
-  };
-
-  const handleEdit = () => {
-    router.push(`/my-posts/${data.publicId}/edit`);
   };
 
   return (
     <Card
-      className="overflow-hidden transition hover:-translate-y-1 hover:shadow-md rounded-md p-0"
+      className="overflow-hidden transition hover:ring-2 rounded-md p-0"
     >
       <CardContent className="relative p-0">
+        <div className="absolute top-2 left-2 flex flex-wrap gap-1">
+          {getPostStatusBadge(data.status)}
+          {getRentedStatusBadge(Boolean(data.isRented))}
+        </div>
+
         <Button
           variant="secondary"
           size="icon"
@@ -121,27 +117,20 @@ export default function MyPostCard({
         >
           <MoreVertical className="size-5" />
         </Button>
+
         <ImageWithFallback
           src={data.cover || ""}
           alt={data.title}
           className="h-40 object-cover w-full"
         />
-        <div className="p-4 text-xs">
-          <div className="flex flex-wrap justify-between items-center gap-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {getPostStatusBadge(data.status)}
-              {getRentedStatusBadge(Boolean(data.isRented))}
-            </div>
-
-            <p className="flex items-center gap-1.5 text-muted-foreground">
-              Ngày đăng: {dayjs(data.createdAt).format("DD/MM/YYYY")}
-            </p>
-          </div>
+        <div className="py-4 px-4.5 text-xs">
+          <p className="text-muted-foreground">
+            Ngày đăng: {dayjs(data.createdAt).format("DD/MM/YYYY")}
+          </p>
 
           <h3 className="mt-1 line-clamp-2 text-base font-semibold min-h-12">
             {data.title}
           </h3>
-
 
           <p className="mt-2 tracking-tight text-xs text-foreground">
             Mã tin: #{data.publicId}
@@ -162,49 +151,23 @@ export default function MyPostCard({
             <MapPin size={14} /> {data.district}, {data.city}
           </p>
 
-          <div className="flex mt-3.5 py-2.5 border-y">
-            <div className="flex-1 text-center">
-              <div className="font-bold text-sm">
-                {data.numberOfViews ?? "0"}
-              </div>
-              <div className="font-semibold text-muted-foreground">
-                Xem
-              </div>
-            </div>
-            <div className="flex-1 text-center">
-              <div className="font-bold text-sm">
-                {data.numberOfSaves ?? "0"}
-              </div>
-              <div className="font-semibold text-muted-foreground">
-                Lưu
-              </div>
-            </div>
-            <div className="flex-1 text-center">
-              <div className="font-bold text-sm">
-                {data.numberOfContacts ?? "0"}
-              </div>
-              <div className="font-semibold text-muted-foreground">
-                Liên hệ
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-3.5 flex gap-2">
-            <Button
-              variant="secondary"
-              className="h-auto flex-1 p-3 rounded-md"
-              onClick={handleEdit}
-            >
-              Chỉnh sửa
-            </Button>
-
-            <Button
-              variant="secondary"
-              className="h-auto flex-1 p-3 rounded-md"
-              onClick={handleViewDetail}
-            >
-              Xem tin
-            </Button>
+          <div className="-mx-2 mt-5 flex gap-1">
+            <Link href={`/my-posts/${data.publicId}`} className="flex-1">
+              <Button
+                variant="secondary"
+                className="h-auto w-full p-3 rounded-md"
+              >
+                Chỉnh sửa
+              </Button>
+            </Link>
+            <Link href={`/my-posts/${data.publicId}/edit`} className="flex-1">
+              <Button
+                variant="secondary"
+                className="h-auto w-full p-3 rounded-md"
+              >
+                Xem tin
+              </Button>
+            </Link>
           </div>
         </div>
       </CardContent>

@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "cn";
 
 const navItems = [
-  //{ label: "Trang chủ", href: "/home" },
+  { label: "Trang chủ", href: "/home" },
   { label: "Tìm phòng", href: "/rooms" },
   { label: "Tìm roommate", href: "/roommates" },
 ];
@@ -34,35 +34,29 @@ export function SiteHeader() {
           </Link>
         )}
 
-        {navItems.map((item) => {
-          const isActive = item.href === pathname;
+        <Link
+          href={"/rooms"}
+          className={cn(
+            "transition-opacity hover:opacity-70",
+            pathname === "/rooms" ? "text-primary" : "text-foreground"
+          )}
+        >
+          Tìm phòng
+        </Link>
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "transition-opacity hover:opacity-70",
-                isActive ? "text-primary" : "text-foreground"
-              )}
-            >
-              {item.label}
-            </Link>
-          )
-        })}
-
-        {!isAuthenticated && (
+        {(!isAuthenticated || user?.role === "SEEKER") && (
           <Link
-            href={"/login"}
+            href={"/roommates"}
             className={cn(
-              "transition-opacity hover:opacity-70 text-foreground"
+              "transition-opacity hover:opacity-70",
+              pathname === "/roommates" ? "text-primary" : "text-foreground"
             )}
           >
-            Đăng tin cho thuê
+            Tìm roommate
           </Link>
         )}
-        
-        {isAuthenticated && user?.role === "LANDLORD" && (
+
+        {(!isAuthenticated || user?.role === "LANDLORD") && (
           <Link
             href={"/my-posts"}
             className={cn(
@@ -76,13 +70,15 @@ export function SiteHeader() {
       </nav>
 
       <div className="flex items-center gap-2.5">
-        {user ? (
+        {isAuthenticated ? (
           <div className="hidden md:flex gap-2.5">
             <Button
               variant="outline"
               className="rounded-full h-10 w-10"
             >
+              <Link href="/chat">
               <MessageCircleText className="size-5" />
+              </Link>
             </Button>
             <UserDropdown />
           </div>

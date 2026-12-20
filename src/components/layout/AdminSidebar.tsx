@@ -183,7 +183,7 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
 
             <div className="mt-4 flex flex-col gap-2 p-3 bg-muted border rounded-lg">
               <Link
-                href={"/profile"}
+                href={"/user/profile"}
                 className="flex gap-3 bg-card border rounded-lg p-2"
               >
                 <UserAvatar

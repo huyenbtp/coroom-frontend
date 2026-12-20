@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AdminHeader } from "@/features/admin/components/shared/AdminHeader";
-import { AdminSidebar } from "@/features/admin/components/shared/AdminSidebar";
+import { AdminHeader } from "@/components/layout/AdminHeader";
+import { AdminSidebar } from "@/components/layout/AdminSidebar";
 
 export default function AdminLayout({
   children,
@@ -15,12 +15,12 @@ export default function AdminLayout({
     <div className="h-screen overflow-auto scrollbar-gutter-stable">
       <AdminHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
-      <div className="flex items-start gap-3 sm:gap-5 px-4 pt-6 pb-10 sm:px-8">
+      <div className="flex items-start gap-3 sm:gap-5 px-4 pt-6 sm:px-8">
         <AdminSidebar
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className="flex min-w-0 flex-1 flex-col pb-10">
           {children}
         </main>
       </div>

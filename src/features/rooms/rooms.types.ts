@@ -77,9 +77,6 @@ export interface MyPost {
   isRented: boolean;
   rejectionReason?: string | null;
   createdAt: string;
-  numberOfViews?: number;
-  numberOfSaves?: number;
-  numberOfContacts?: number;
 }
 
 export type PaginationMeta = {

@@ -18,7 +18,7 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
   const adminName = user?.fullName || "Admin";
 
   return (
-    <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b bg-card px-4 py-3.5 sm:px-8 lg:gap-6">
+    <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b bg-card px-4 py-3 sm:px-8 lg:gap-6">
       <div className="flex shrink-0 items-center gap-1 ">
         <Button
           variant="ghost"

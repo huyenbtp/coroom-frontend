@@ -1,9 +1,8 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, UserRound, Settings, ChevronDown, RefreshCcw } from "lucide-react";
+import { LogOut, UserRound, Settings, ChevronDown, RefreshCcw, Bookmark, History } from "lucide-react";
 
-//import { useAuth } from "@/features/auth/context/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import {
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import Link from "next/link";
 
 export function UserDropdown() {
   const pathname = usePathname();
@@ -52,33 +52,58 @@ export function UserDropdown() {
           </p>
         </DropdownMenuLabel>
 
-        <DropdownMenuSeparator />
 
         {user.role === "ADMIN" && (
-          pathname.startsWith("/admin") ? (
-            <DropdownMenuItem onClick={() => router.push("/home")}>
-              <RefreshCcw className="mr-2 size-4" />
-              Trang người dùng
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onClick={() => router.push("/admin")}>
-              <RefreshCcw className="mr-2 size-4" />
-              Trang quản trị viên
-            </DropdownMenuItem>
-          )
+          <>
+            <DropdownMenuSeparator />
+
+            {pathname.startsWith("/admin") ? (
+              <Link href={"/home"}>
+                <DropdownMenuItem>
+                  <RefreshCcw className="mr-2 size-4" />
+                  Trang người dùng
+                </DropdownMenuItem>
+              </Link>
+            ) : (
+              <DropdownMenuItem onClick={() => router.push("/admin")}>
+                <RefreshCcw className="mr-2 size-4" />
+                Trang quản trị viên
+              </DropdownMenuItem>
+            )}
+          </>
         )}
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem onClick={() => router.push("/profile")}>
-          <UserRound className="mr-2 size-4" />
-          Hồ sơ cá nhân
-        </DropdownMenuItem>
+        <Link href={"/user/saved"}>
+          <DropdownMenuItem>
+            <Bookmark className="mr-2 size-4" />
+            Tin đã lưu
+          </DropdownMenuItem>
+        </Link>
 
-        <DropdownMenuItem onClick={() => router.push("/settings")}>
-          <Settings className="mr-2 size-4" />
-          Cài đặt
-        </DropdownMenuItem>
+        <Link href={"/user/view-history"}>
+          <DropdownMenuItem>
+            <History className="mr-2 size-4" />
+            Lịch sử xem tin
+          </DropdownMenuItem>
+        </Link>
+
+        <DropdownMenuSeparator />
+
+        <Link href={"/user/profile"}>
+          <DropdownMenuItem>
+            <UserRound className="mr-2 size-4" />
+            Hồ sơ cá nhân
+          </DropdownMenuItem>
+        </Link>
+
+        <Link href={"/user/settings"}>
+          <DropdownMenuItem>
+            <Settings className="mr-2 size-4" />
+            Cài đặt
+          </DropdownMenuItem>
+        </Link>
 
         <DropdownMenuSeparator />
 
