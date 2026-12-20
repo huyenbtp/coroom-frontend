@@ -8,6 +8,7 @@ import {
   type MatchHighlightCode,
   type RoommateProfile,
 } from "./roommates.types";
+import { RoommateProfileFormValues } from "./schemas/roommateProfile.schema";
 
 export const SUGGESTED_PROVINCES = [
   "TP. Hồ Chí Minh",
@@ -97,6 +98,30 @@ export const CLEANLINESS_LEVELS = [
   { level: 5, label: "Cực kỳ sạch sẽ", description: "Chỉn chu, luôn giữ phòng tinh tươm" },
 ] as const;
 
+export const NOISE_TOLERANCE_LEVELS = [
+  { level: 1, label: "Rất yên tĩnh", description: "Thích yên tĩnh tuyệt đối" },
+  { level: 2, label: "Yên tĩnh", description: "Thích không gian yên tĩnh" },
+  { level: 3, label: "Vừa phải", description: "Chịu ồn mức vừa phải" },
+  { level: 4, label: "Khá thoải mái", description: "Khá thoải mái với âm thanh" },
+  { level: 5, label: "Không ngại ồn", description: "Rất thoải mái, không ngại ồn" },
+] as const;
+
+export const GUEST_FREQUENCY_LEVELS = [
+  { level: 1, label: "Không mời", description: "Hầu như không mời khách" },
+  { level: 2, label: "Hiếm khi", description: "Hiếm khi có bạn ghé chơi" },
+  { level: 3, label: "Thỉnh thoảng", description: "Thỉnh thoảng có bạn ghé" },
+  { level: 4, label: "Thường xuyên", description: "Khá thường xuyên đón bạn" },
+  { level: 5, label: "Hay tụ tập", description: "Rất thích tụ tập bạn bè" },
+] as const;
+
+export const SOCIAL_LEVEL_OPTIONS = [
+  { level: 1, label: "Thích riêng tư", description: "Rất hướng nội, thích riêng tư" },
+  { level: 2, label: "Khá kín đáo", description: "Khá kín đáo, tôn trọng không gian riêng" },
+  { level: 3, label: "Cân bằng", description: "Hòa đồng, cân bằng riêng tư" },
+  { level: 4, label: "Thân thiện", description: "Thân thiện, dễ trò chuyện" },
+  { level: 5, label: "Rất hướng ngoại", description: "Rất hướng ngoại, thích kết nối" },
+] as const;
+
 export const BIO_PROMPT_SNIPPETS = [
   "Mình là sinh viên / nhân viên văn phòng, hòa đồng và tôn trọng không gian riêng tư.",
   "Thích nấu ăn tại nhà, chia sẻ chi phí sinh hoạt rõ ràng và sòng phẳng.",
@@ -163,6 +188,27 @@ export function getCleanlinessInfo(level?: number) {
   return (
     CLEANLINESS_LEVELS.find((item) => item.level === level) ??
     CLEANLINESS_LEVELS[2]
+  );
+}
+
+export function getNoiseToleranceInfo(level?: number) {
+  return (
+    NOISE_TOLERANCE_LEVELS.find((item) => item.level === level) ??
+    NOISE_TOLERANCE_LEVELS[2]
+  );
+}
+
+export function getGuestFrequencyInfo(level?: number) {
+  return (
+    GUEST_FREQUENCY_LEVELS.find((item) => item.level === level) ??
+    GUEST_FREQUENCY_LEVELS[2]
+  );
+}
+
+export function getSocialLevelInfo(level?: number) {
+  return (
+    SOCIAL_LEVEL_OPTIONS.find((item) => item.level === level) ??
+    SOCIAL_LEVEL_OPTIONS[2]
   );
 }
 
@@ -241,30 +287,6 @@ export const MATCH_BREAKDOWN_ITEMS: ReadonlyArray<{
     { key: "cooking", label: "Thói quen nấu ăn", weightLabel: "5%" },
   ];
 
-export const NOISE_TOLERANCE_LABELS: Record<number, string> = {
-  1: "Ưa yên tĩnh tuyệt đối",
-  2: "Thích không gian yên tĩnh",
-  3: "Chịu ồn mức vừa phải",
-  4: "Khá thoải mái với âm thanh",
-  5: "Rất thoải mái, không ngại ồn",
-};
-
-export const GUEST_FREQUENCY_LABELS: Record<number, string> = {
-  1: "Hầu như không mời khách",
-  2: "Hiếm khi có bạn ghé chơi",
-  3: "Thỉnh thoảng có bạn ghé",
-  4: "Khá thường xuyên đón bạn",
-  5: "Rất thích tụ tập bạn bè",
-};
-
-export const SOCIAL_LEVEL_LABELS: Record<number, string> = {
-  1: "Rất hướng nội, thích riêng tư",
-  2: "Khá kín đáo, tôn trọng không gian riêng",
-  3: "Hòa đồng, cân bằng riêng tư",
-  4: "Thân thiện, dễ trò chuyện",
-  5: "Rất hướng ngoại, thích kết nối",
-};
-
 export function getMatchScoreTier(score: number) {
   if (score >= 85) {
     return {
@@ -319,4 +341,25 @@ export function getAvatarToneClass(seed: string): string {
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   }
   return AVATAR_SURFACE_CLASSES[hash % AVATAR_SURFACE_CLASSES.length];
+}
+
+export function computeProfileCompletion(values: Partial<RoommateProfileFormValues>) {
+  let score = 0;
+  if (values.provinceName?.trim()) score += 15;
+  if (values.wardName?.trim()) score += 15;
+  if (
+    typeof values.budgetMin === "number" &&
+    Number.isFinite(values.budgetMin) &&
+    typeof values.budgetMax === "number" &&
+    Number.isFinite(values.budgetMax) &&
+    values.budgetMax >= values.budgetMin
+  ) {
+    score += 20;
+  }
+  if (values.gender) score += 10;
+  if (values.sleepSchedule) score += 10;
+  if (typeof values.cleanlinessLevel === "number") score += 10;
+  if (values.moveInDate?.trim()) score += 10;
+  if (values.bio?.trim()) score += 10;
+  return Math.min(100, score);
 }

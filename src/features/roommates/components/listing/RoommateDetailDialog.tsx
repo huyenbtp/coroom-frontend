@@ -19,6 +19,8 @@ import {
   Users,
   Wallet,
   SendHorizonal,
+  MessageCircleHeart,
+  Moon,
 } from "lucide-react";
 
 import { UserAvatar } from "@/components/shared/UserAvatar";
@@ -38,21 +40,21 @@ import { useMatchCompatibility } from "../../hooks/useRoommateMatches";
 import type { MatchBreakdown, RankedMatchItem } from "../../roommates.types";
 import {
   DEALBREAKER_LABELS,
-  GUEST_FREQUENCY_LABELS,
   MATCH_BREAKDOWN_ITEMS,
   MATCH_HIGHLIGHT_META,
-  NOISE_TOLERANCE_LABELS,
   SLEEP_SCHEDULE_OPTIONS,
-  SOCIAL_LEVEL_LABELS,
   formatBudgetRange,
   formatVietnameseDate,
   getAvatarToneClass,
   getCleanlinessInfo,
   getGenderLabel,
   getGenderPreferenceLabel,
+  getGuestFrequencyInfo,
   getMatchScoreTier,
+  getNoiseToleranceInfo,
   getPetBadgeText,
   getRoommateDisplayName,
+  getSocialLevelInfo,
 } from "../../roommateProfile.constants";
 
 interface RoommateDetailDialogProps {
@@ -105,12 +107,15 @@ export default function RoommateDetailDialog({
   const budgetText = formatBudgetRange(profile.budgetMin, profile.budgetMax);
   const moveInText = formatVietnameseDate(profile.moveInDate);
   const cleanliness = getCleanlinessInfo(profile.cleanlinessLevel);
+  const noiseTolerance = getNoiseToleranceInfo(profile.noiseTolerance);
+  const guestFrequency = getGuestFrequencyInfo(profile.guestFrequency);
+  const socialLevel = getSocialLevelInfo(profile.socialLevel);
   const sleepOption = SLEEP_SCHEDULE_OPTIONS.find(
     (opt) => opt.value === profile.sleepSchedule
   );
   const petText = getPetBadgeText(profile.petFriendly, profile.petType);
   const updatedLabel = profile.updatedAt
-    ? dayjs(profile.updatedAt).format("DD/MM/YYYY HH:mm")
+    ? dayjs(profile.updatedAt).format("DD/MM/YYYY")
     : null;
 
   const errorMessage =
@@ -362,7 +367,8 @@ export default function RoommateDetailDialog({
               <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                 <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-muted-foreground">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <Moon className="size-3.5 text-primary" />
                       Giờ giấc sinh hoạt{" "}
                       <span className="font-normal">
                         ({BREAKDOWN_WEIGHT_MAP.sleepSchedule})
@@ -383,7 +389,8 @@ export default function RoommateDetailDialog({
 
                 <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-muted-foreground">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <Sparkles className="size-3.5 text-primary" />
                       Mức độ gọn gàng ({profile.cleanlinessLevel}/5){" "}
                       <span className="font-normal">
                         ({BREAKDOWN_WEIGHT_MAP.cleanliness})
@@ -404,9 +411,9 @@ export default function RoommateDetailDialog({
                   <div className="flex items-center justify-between gap-2">
                     <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
                       {profile.smoking ? (
-                        <Cigarette className="size-3.5" />
+                        <Cigarette className="size-3.5 text-primary" />
                       ) : (
-                        <CigaretteOff className="size-3.5 text-success1" />
+                        <CigaretteOff className="size-3.5 text-primary" />
                       )}
                       <span>
                         Hút thuốc{" "}
@@ -420,13 +427,11 @@ export default function RoommateDetailDialog({
                   <p className="mt-1 text-sm font-bold text-foreground">
                     {profile.smoking ? "Có hút thuốc" : "Không hút thuốc"}
                   </p>
-                  {typeof profile.acceptsSmoking === "boolean" && (
-                    <p className="mt-0.5 text-accent-foreground">
-                      {profile.acceptsSmoking
-                        ? "Chấp nhận bạn cùng phòng hút thuốc"
-                        : "Không muốn ở cùng người hút thuốc"}
-                    </p>
-                  )}
+                  <p className="mt-0.5 text-accent-foreground">
+                    {profile.acceptsSmoking
+                      ? "Chấp nhận bạn cùng phòng hút thuốc"
+                      : "Không muốn ở cùng người hút thuốc"}
+                  </p>
                   {renderScoreBar("smoking")}
                 </div>
 
@@ -454,91 +459,90 @@ export default function RoommateDetailDialog({
                   {renderScoreBar("pet")}
                 </div>
 
-                {typeof profile.noiseTolerance === "number" && (
-                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                        <Volume2 className="size-3.5 text-primary" />
-                        <span>
-                          Mức chịu tiếng ồn ({profile.noiseTolerance}/5){" "}
-                          <span className="font-normal">
-                            ({BREAKDOWN_WEIGHT_MAP.noiseTolerance})
-                          </span>
-                        </span>
-                      </p>
-                      {renderScoreValue("noiseTolerance")}
-                    </div>
-                    <p className="mt-1 text-sm font-bold text-foreground">
-                      {NOISE_TOLERANCE_LABELS[profile.noiseTolerance] ??
-                        `Mức ${profile.noiseTolerance}/5`}
-                    </p>
-                    {renderScoreBar("noiseTolerance")}
-                  </div>
-                )}
-
-                {typeof profile.guestFrequency === "number" && (
-                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                        <Users className="size-3.5 text-primary" />
-                        <span>
-                          Tần suất tiếp khách ({profile.guestFrequency}/5){" "}
-                          <span className="font-normal">
-                            ({BREAKDOWN_WEIGHT_MAP.guestFrequency})
-                          </span>
-                        </span>
-                      </p>
-                      {renderScoreValue("guestFrequency")}
-                    </div>
-                    <p className="mt-1 text-sm font-bold text-foreground">
-                      {GUEST_FREQUENCY_LABELS[profile.guestFrequency] ??
-                        `Mức ${profile.guestFrequency}/5`}
-                    </p>
-                    {renderScoreBar("guestFrequency")}
-                  </div>
-                )}
-
-                {typeof profile.socialLevel === "number" && (
-                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-semibold text-muted-foreground">
-                        Mức độ giao tiếp ({profile.socialLevel}/5){" "}
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <Volume2 className="size-3.5 text-primary" />
+                      <span>
+                        Mức chịu tiếng ồn ({profile.noiseTolerance}/5){" "}
                         <span className="font-normal">
-                          ({BREAKDOWN_WEIGHT_MAP.socialLevel})
+                          ({BREAKDOWN_WEIGHT_MAP.noiseTolerance})
                         </span>
-                      </p>
-                      {renderScoreValue("socialLevel")}
-                    </div>
-                    <p className="mt-1 text-sm font-bold text-foreground">
-                      {SOCIAL_LEVEL_LABELS[profile.socialLevel] ??
-                        `Mức ${profile.socialLevel}/5`}
+                      </span>
                     </p>
-                    {renderScoreBar("socialLevel")}
+                    {renderScoreValue("noiseTolerance")}
                   </div>
-                )}
+                  <p className="mt-1 text-sm font-bold text-foreground">
+                    {noiseTolerance.label}
+                  </p>
+                  <p className="mt-0.5 text-accent-foreground">
+                    {noiseTolerance.description}
+                  </p>
+                  {renderScoreBar("noiseTolerance")}
+                </div>
 
-                {typeof profile.cooks === "boolean" && (
-                  <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                        <Utensils className="size-3.5 text-primary" />
-                        <span>
-                          Thói quen nấu ăn{" "}
-                          <span className="font-normal">
-                            ({BREAKDOWN_WEIGHT_MAP.cooking})
-                          </span>
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <Users className="size-3.5 text-primary" />
+                      <span>
+                        Tần suất tiếp khách ({profile.guestFrequency}/5){" "}
+                        <span className="font-normal">
+                          ({BREAKDOWN_WEIGHT_MAP.guestFrequency})
                         </span>
-                      </p>
-                      {renderScoreValue("cooking")}
-                    </div>
-                    <p className="mt-1 text-sm font-bold text-foreground">
-                      {profile.cooks
-                        ? "Thường xuyên nấu ăn tại nhà"
-                        : "Ít nấu ăn / ăn ngoài"}
+                      </span>
                     </p>
-                    {renderScoreBar("cooking")}
+                    {renderScoreValue("guestFrequency")}
                   </div>
-                )}
+                  <p className="mt-1 text-sm font-bold text-foreground">
+                    {guestFrequency.label}
+                  </p>
+                  <p className="mt-0.5 text-accent-foreground">
+                    {guestFrequency.description}
+                  </p>
+                  {renderScoreBar("guestFrequency")}
+                </div>
+
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <MessageCircleHeart className="size-3.5 text-primary" />
+                      Mức độ giao tiếp ({profile.socialLevel}/5){" "}
+                      <span className="font-normal">
+                        ({BREAKDOWN_WEIGHT_MAP.socialLevel})
+                      </span>
+                    </p>
+                    {renderScoreValue("socialLevel")}
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-foreground">
+                    {socialLevel.label}
+                  </p>
+                  <p className="mt-0.5 text-accent-foreground">
+                    {socialLevel.description}
+                  </p>
+                  {renderScoreBar("socialLevel")}
+                </div>
+
+                <div className="flex flex-col rounded-xl border border-border-soft bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+                      <Utensils className="size-3.5 text-primary" />
+                      <span>
+                        Thói quen nấu ăn{" "}
+                        <span className="font-normal">
+                          ({BREAKDOWN_WEIGHT_MAP.cooking})
+                        </span>
+                      </span>
+                    </p>
+                    {renderScoreValue("cooking")}
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-foreground">
+                    {profile.cooks
+                      ? "Thường xuyên nấu ăn tại nhà"
+                      : "Ít nấu ăn / ăn ngoài"}
+                  </p>
+                  {renderScoreBar("cooking")}
+                </div>
               </div>
             </div>
 

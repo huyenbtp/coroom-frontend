@@ -13,13 +13,13 @@ export default function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="py-6.5">
-      <CardHeader className="px-6.5">
+    <Card className="py-5 sm:py-6.5">
+      <CardHeader className="px-5 sm:px-6.5">
         <CardTitle className="text-lg font-semibold">
           {title}
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-6.5">
+      <CardContent className="px-5 sm:px-6.5">
         {children}
       </CardContent>
     </Card>

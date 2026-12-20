@@ -5,7 +5,6 @@ import {
   Calendar,
   MapPin,
   PawPrint,
-  Sparkles,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -49,7 +48,7 @@ export default function RoommateProfilePreviewCard({
       : provinceName || wardName || "Chưa chọn khu vực mong muốn";
 
   const budgetText = formatBudgetRange(values.budgetMin, values.budgetMax);
-  const moveInText = formatVietnameseDate(values.moveInDate);
+  const moveInText = formatVietnameseDate(values.moveInDate) || "Linh hoạt";
   const cleanliness = getCleanlinessInfo(values.cleanlinessLevel);
   const sleepLabel = getSleepScheduleLabel(values.sleepSchedule);
   const genderLabel = getGenderLabel(values.gender);
@@ -68,21 +67,16 @@ export default function RoommateProfilePreviewCard({
   const bioText = values.bio?.trim();
 
   return (
-    <Card className="overflow-hidden border-border-soft py-0 shadow">
+    <Card className="overflow-hidden border-border-soft py-0 ring-2">
       {/* Pastel header band */}
       <div className="relative overflow-hidden border-b border-border-soft bg-secondary/50 px-5 pt-5 pb-4">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-8 -right-8 size-28 rounded-full bg-lavender/70 blur-xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 left-10 size-24 rounded-full bg-mint/60 blur-xl"
+          className="pointer-events-none absolute -bottom-8 -right-8 size-28 rounded-full bg-lavender/70 blur-xl"
         />
 
-        <div className="relative flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-secondary-foreground uppercase">
-            <Sparkles className="size-3.5 text-primary" />
+        <div className="relative flex items-center justify-between gap-1">
+          <span className="text-xs font-bold text-primary-dark uppercase">
             Xem trước hồ sơ
           </span>
 
@@ -149,49 +143,44 @@ export default function RoommateProfilePreviewCard({
             <span className="font-bold text-primary-dark">{budgetText}</span>
           </div>
 
-          {moveInText && (
-            <div className="flex items-center gap-2.5 text-xs text-accent-foreground">
-              <Calendar className="size-3.5 shrink-0 text-primary" />
-              <span>Dự kiến chuyển vào: {moveInText}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Lifestyle vibe tags */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground">
-            Thẻ lối sống hiển thị
-          </p>
-          <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
-            <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
-              {sleepLabel}
-            </span>
-            <span className="rounded-full bg-mint px-3 py-1 text-success-foreground">
-              {cleanliness.label}
-            </span>
-            <span className="rounded-full bg-lavender px-3 py-1 text-primary-dark">
-              {values.smoking ? "Có hút thuốc" : "Không hút thuốc"}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-sky px-3 py-1 text-primary-dark">
-              <PawPrint className="size-3" />
-              {petBadgeText}
-            </span>
+          <div className="flex items-center gap-2.5 text-xs text-accent-foreground">
+            <Calendar className="size-3.5 shrink-0 text-primary" />
+            <span>Dự kiến chuyển vào: {moveInText}</span>
           </div>
         </div>
 
+        {/* Lifestyle vibe tags */}
+        <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+          <span className="rounded-full bg-secondary px-3 py-1">
+            {sleepLabel}
+          </span>
+          <span className="rounded-full bg-lavender px-3 py-1">
+            {cleanliness.label}
+          </span>
+          <span className="rounded-full bg-mint px-3 py-1 text-success-foreground">
+            {values.smoking ? "Có hút thuốc" : "Không hút thuốc"}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-pink px-3 py-1">
+            <PawPrint className="size-3" />
+            {petBadgeText}
+          </span>
+          {values.cooks && (
+            <span className="rounded-full bg-warning px-3 py-1">
+              Thích nấu ăn
+            </span>
+          )}
+        </div>
+
         {/* Bio preview */}
-        <div className="space-y-1.5 border-t border-border-soft pt-3.5">
-          <p className="text-xs font-semibold text-muted-foreground">
-            Giới thiệu bản thân
-          </p>
+        <div className="space-y-1.5 border-t border-border-soft pt-4">
           {bioText ? (
-            <p className="line-clamp-4 text-sm leading-relaxed whitespace-pre-line text-foreground">
+            <p className="line-clamp-4 text-xs leading-relaxed whitespace-pre-line text-accent-foreground">
               {bioText}
             </p>
           ) : (
-            <p className="text-xs leading-relaxed text-muted-foreground italic">
-              Thêm đôi dòng giới thiệu về tính cách, nghề nghiệp và thói quen
-              sinh hoạt để tăng khả năng ghép đôi phù hợp.
+            <p className="text-xs leading-relaxed text-accent-foreground italic">
+              Thêm đôi dòng giới thiệu về tính cách, nghề nghiệp và
+              sở thích của bạn để tăng khả năng ghép đôi phù hợp.
             </p>
           )}
         </div>

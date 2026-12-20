@@ -36,8 +36,8 @@ export const PET_TYPE_VALUES = [
 
 export const MAX_LOCATION_LENGTH = 100;
 export const MAX_BIO_LENGTH = 1000;
-export const MIN_CLEANLINESS_LEVEL = 1;
-export const MAX_CLEANLINESS_LEVEL = 5;
+export const MIN_SCALE_LEVEL = 1;
+export const MAX_SCALE_LEVEL = 5;
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -72,6 +72,8 @@ export const roommateProfileFormSchema = z
 
     smoking: z.boolean(),
 
+    acceptsSmoking: z.boolean(),
+
     petFriendly: z.boolean(),
 
     petType: z.enum(PET_TYPE_VALUES),
@@ -79,8 +81,28 @@ export const roommateProfileFormSchema = z
     cleanlinessLevel: z
       .number({ error: "Vui lòng chọn mức độ gọn gàng" })
       .int("Mức độ gọn gàng phải là số nguyên")
-      .min(MIN_CLEANLINESS_LEVEL, "Mức độ gọn gàng từ 1 đến 5")
-      .max(MAX_CLEANLINESS_LEVEL, "Mức độ gọn gàng từ 1 đến 5"),
+      .min(MIN_SCALE_LEVEL, "Mức độ gọn gàng từ 1 đến 5")
+      .max(MAX_SCALE_LEVEL, "Mức độ gọn gàng từ 1 đến 5"),
+
+    cooks: z.boolean(),
+
+    guestFrequency: z
+      .number({ error: "Vui lòng chọn tần suất tiếp khách" })
+      .int("Tần suất tiếp khách phải là số nguyên")
+      .min(MIN_SCALE_LEVEL, "Tần suất tiếp khách từ 1 đến 5")
+      .max(MAX_SCALE_LEVEL, "Tần suất tiếp khách từ 1 đến 5"),
+
+    socialLevel: z
+      .number({ error: "Vui lòng chọn mức độ giao tiếp" })
+      .int("Mức độ giao tiếp phải là số nguyên")
+      .min(MIN_SCALE_LEVEL, "Mức độ giao tiếp từ 1 đến 5")
+      .max(MAX_SCALE_LEVEL, "Mức độ giao tiếp từ 1 đến 5"),
+
+    noiseTolerance: z
+      .number({ error: "Vui lòng chọn mức chịu tiếng ồn" })
+      .int("Mức chịu tiếng ồn phải là số nguyên")
+      .min(MIN_SCALE_LEVEL, "Mức chịu tiếng ồn từ 1 đến 5")
+      .max(MAX_SCALE_LEVEL, "Mức chịu tiếng ồn từ 1 đến 5"),
 
     sleepSchedule: z.enum(SLEEP_SCHEDULE_VALUES),
 
@@ -135,9 +157,14 @@ export const DEFAULT_ROOMMATE_PROFILE_VALUES: RoommateProfileFormValues = {
   gender: Gender.MALE,
   genderPreference: GenderPreference.ANY,
   smoking: false,
+  acceptsSmoking: false,
   petFriendly: false,
   petType: PetType.NONE,
   cleanlinessLevel: 3,
+  cooks: false,
+  guestFrequency: 3,
+  socialLevel: 3,
+  noiseTolerance: 3,
   sleepSchedule: SleepSchedule.NORMAL,
   provinceName: "",
   wardName: "",
@@ -161,9 +188,14 @@ export function mapProfileToFormValues(
     gender: profile.gender,
     genderPreference: profile.genderPreference,
     smoking: profile.smoking,
+    acceptsSmoking: profile.acceptsSmoking,
     petFriendly: profile.petFriendly,
     petType: profile.petType,
     cleanlinessLevel: profile.cleanlinessLevel,
+    cooks: profile.cooks ?? false,
+    guestFrequency: profile.guestFrequency,
+    socialLevel: profile.socialLevel,
+    noiseTolerance: profile.noiseTolerance,
     sleepSchedule: profile.sleepSchedule,
     provinceName: profile.provinceName,
     wardName: profile.wardName,
@@ -191,9 +223,14 @@ export function toCreateRoommateProfilePayload(
     gender: values.gender,
     genderPreference: values.genderPreference,
     smoking: values.smoking,
+    acceptsSmoking: values.acceptsSmoking,
     petFriendly: values.petFriendly,
     petType: values.petType,
     cleanlinessLevel: values.cleanlinessLevel,
+    cooks: values.cooks,
+    guestFrequency: values.guestFrequency,
+    socialLevel: values.socialLevel,
+    noiseTolerance: values.noiseTolerance,
     sleepSchedule: values.sleepSchedule,
     provinceName: values.provinceName.trim(),
     wardName: values.wardName.trim(),
@@ -214,9 +251,14 @@ export function toUpdateRoommateProfilePayload(
     gender: values.gender,
     genderPreference: values.genderPreference,
     smoking: values.smoking,
+    acceptsSmoking: values.acceptsSmoking,
     petFriendly: values.petFriendly,
     petType: values.petType,
     cleanlinessLevel: values.cleanlinessLevel,
+    cooks: values.cooks,
+    guestFrequency: values.guestFrequency,
+    socialLevel: values.socialLevel,
+    noiseTolerance: values.noiseTolerance,
     sleepSchedule: values.sleepSchedule,
     provinceName: values.provinceName.trim(),
     wardName: values.wardName.trim(),

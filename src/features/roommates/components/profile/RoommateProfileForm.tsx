@@ -17,12 +17,12 @@ import {
   MoonStar,
   PawPrint,
   RotateCcw,
-  Sparkles,
   Sun,
   Sunrise,
   Trash2,
   UserRound,
   Users,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 
@@ -40,13 +40,19 @@ import {
   CLEANLINESS_LEVELS,
   GENDER_OPTIONS,
   GENDER_PREFERENCE_OPTIONS,
+  GUEST_FREQUENCY_LEVELS,
+  NOISE_TOLERANCE_LEVELS,
   PET_TYPE_OPTIONS,
   QUICK_PROVINCES,
   SLEEP_SCHEDULE_OPTIONS,
+  SOCIAL_LEVEL_OPTIONS,
   SUGGESTED_PROVINCES,
-  formatBudgetRange,
+  computeProfileCompletion,
   formatVietnameseDate,
   getCleanlinessInfo,
+  getGuestFrequencyInfo,
+  getNoiseToleranceInfo,
+  getSocialLevelInfo,
 } from "../../roommateProfile.constants";
 import {
   MAX_BIO_LENGTH,
@@ -54,6 +60,9 @@ import {
   type RoommateProfileFormValues,
 } from "../../schemas/roommateProfile.schema";
 import RoommateProfilePreviewCard from "./RoommateProfilePreviewCard";
+import ProfileCompletionPercent from "./ProfileCompletionPercent";
+import LevelSelect from "@/components/shared/LevelSelect";
+import SwitchChoiceCard from "@/components/shared/SwitchChoiceCard";
 
 interface RoommateProfileFormProps {
   mode: "create" | "edit";
@@ -115,14 +124,36 @@ export default function RoommateProfileForm({
   const selectedGenderPref = useWatch({ control, name: "genderPreference" });
   const selectedSleep = useWatch({ control, name: "sleepSchedule" });
   const cleanlinessLevel = useWatch({ control, name: "cleanlinessLevel" }) ?? 3;
+  const noiseTolerance = useWatch({ control, name: "noiseTolerance" }) ?? 3;
+  const guestFrequency = useWatch({ control, name: "guestFrequency" }) ?? 3;
+  const socialLevel = useWatch({ control, name: "socialLevel" }) ?? 3;
   const smoking = useWatch({ control, name: "smoking" }) ?? false;
+  const acceptsSmoking = useWatch({ control, name: "acceptsSmoking" }) ?? false;
+  const cooks = useWatch({ control, name: "cooks" }) ?? false;
   const petFriendly = useWatch({ control, name: "petFriendly" }) ?? false;
   const selectedPetType = useWatch({ control, name: "petType" }) ?? PetType.NONE;
   const bioValue = useWatch({ control, name: "bio" }) ?? "";
   const isFinding = useWatch({ control, name: "isFinding" }) ?? true;
 
   const cleanlinessInfo = getCleanlinessInfo(cleanlinessLevel);
+  const noiseInfo = getNoiseToleranceInfo(noiseTolerance);
+  const guestInfo = getGuestFrequencyInfo(guestFrequency);
+  const socialInfo = getSocialLevelInfo(socialLevel);
   const formattedMoveIn = formatVietnameseDate(moveInDate);
+
+  const watchedValues = useWatch({ control: form.control });
+  const completionPercent = computeProfileCompletion(watchedValues);
+
+  const handleToggleSmoking = () => {
+    const next = !smoking;
+    setValue("smoking", next, { shouldValidate: true, shouldDirty: true });
+    if (next && !acceptsSmoking) {
+      setValue("acceptsSmoking", true, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+  };
 
   const handleSelectBudgetPreset = (min: number, max: number) => {
     setValue("budgetMin", min, { shouldValidate: true, shouldDirty: true });
@@ -164,7 +195,7 @@ export default function RoommateProfileForm({
       {/* Cột trái: Các phần cấu hình hồ sơ */}
       <div className="space-y-5 lg:col-span-8">
         {/* 1. Khu vực & Ngân sách */}
-        <SectionCard title="Khu vực & Ngân sách mong muốn">
+        <SectionCard title="Khu vực & Ngân sách">
           <div className="space-y-6 mt-2">
             {/* Khu vực */}
             <div className="space-y-6">
@@ -440,9 +471,9 @@ export default function RoommateProfileForm({
           </div>
         </SectionCard>
 
-        {/* 2. Giới tính & Mong muốn bạn cùng phòng */}
-        <SectionCard title="Giới tính & Mong muốn bạn cùng phòng">
-          <div className="space-y-6 mt-2">
+        {/* 2. Giới tính */}
+        <SectionCard title="Giới tính">
+          <div className="space-y-8 mt-2">
             {/* Giới tính của bạn */}
             <div className="space-y-3">
               <Label className="text-sm font-semibold">
@@ -646,41 +677,17 @@ export default function RoommateProfileForm({
                 </p>
               </div>
 
-              <div className="grid grid-cols-5 gap-2">
-                {CLEANLINESS_LEVELS.map((item) => {
-                  const isSelected = cleanlinessLevel === item.level;
-                  const isFilled = item.level <= cleanlinessLevel;
-                  return (
-                    <button
-                      key={item.level}
-                      type="button"
-                      disabled={isBusy}
-                      aria-pressed={isSelected}
-                      onClick={() =>
-                        setValue("cleanlinessLevel", item.level, {
-                          shouldValidate: true,
-                          shouldDirty: true,
-                        })
-                      }
-                      className={cn(
-                        "flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-all",
-                        isSelected
-                          ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                          : isFilled
-                            ? "border-primary/40 bg-secondary/70 text-primary-dark hover:border-primary"
-                            : "border-border-soft bg-input text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                      )}
-                    >
-                      <span className="text-base font-extrabold">
-                        {item.level}
-                      </span>
-                      <span className="hidden text-[11px] leading-tight font-semibold sm:block">
-                        {item.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LevelSelect
+                options={CLEANLINESS_LEVELS}
+                selectedLevel={cleanlinessLevel}
+                onSelect={(value) =>
+                  setValue("cleanlinessLevel", value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                disabled={isBusy}
+              />
 
               <div className="rounded-xl border border-border-soft bg-mint/40 px-4 py-2.5 text-xs font-medium text-success-foreground">
                 <strong className="font-bold">{cleanlinessInfo.label}:</strong>{" "}
@@ -696,120 +703,177 @@ export default function RoommateProfileForm({
 
             <div className="h-px bg-border-soft" />
 
-            {/* Hút thuốc & Thú cưng */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {/* Hút thuốc */}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={smoking}
-                disabled={isBusy}
-                onClick={() =>
-                  setValue("smoking", !smoking, {
+            {/* Mức chịu tiếng ồn (1 - 5) */}
+            <div className="space-y-6">
+              <div>
+                <Label className="text-sm font-semibold">
+                  Mức chịu tiếng ồn
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Mức độ âm thanh bạn thấy thoải mái trong sinh hoạt hằng
+                  ngày.
+                </p>
+              </div>
+
+              <LevelSelect
+                options={NOISE_TOLERANCE_LEVELS}
+                selectedLevel={noiseTolerance}
+                onSelect={(value) =>
+                  setValue("noiseTolerance", value, {
                     shouldValidate: true,
                     shouldDirty: true,
                   })
                 }
-                className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all",
-                  smoking
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border-soft bg-input/60 hover:border-primary/40"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors",
-                      smoking
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-accent-foreground border border-border-soft"
-                    )}
-                  >
-                    {smoking ? (
-                      <Cigarette className="size-5" />
-                    ) : (
-                      <CigaretteOff className="size-5" />
-                    )}
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-foreground">
-                      {smoking ? "Có hút thuốc" : "Không hút thuốc"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {smoking
-                        ? "Bạn có thói quen hút thuốc"
-                        : "Bạn không hút thuốc trong sinh hoạt"}
-                    </p>
-                  </div>
-                </div>
+                disabled={isBusy}
+              />
 
-                <span
-                  className={cn(
-                    "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-                    smoking ? "bg-primary" : "bg-border"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "inline-block size-4.5 rounded-full bg-card transition-transform",
-                      smoking ? "translate-x-5.5" : "translate-x-1"
-                    )}
-                  />
-                </span>
-              </button>
+              <div className="rounded-xl border border-border-soft bg-sky/40 px-4 py-2.5 text-xs font-medium text-primary-dark">
+                <strong className="font-bold">{noiseInfo.label}:</strong>{" "}
+                {noiseInfo.description}
+              </div>
+
+              {errors.noiseTolerance && (
+                <p className="text-sm text-destructive">
+                  {errors.noiseTolerance.message}
+                </p>
+              )}
+            </div>
+
+            <div className="h-px bg-border-soft" />
+
+            {/* Tần suất tiếp khách (1 - 5) */}
+            <div className="space-y-6">
+              <div>
+                <Label className="text-sm font-semibold">
+                  Tần suất tiếp khách / dẫn bạn về phòng
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Cho biết mức độ thường xuyên có bạn bè hoặc người thân ghé chơi.
+                </p>
+              </div>
+
+              <LevelSelect
+                options={GUEST_FREQUENCY_LEVELS}
+                selectedLevel={guestFrequency}
+                onSelect={(value) =>
+                  setValue("guestFrequency", value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                disabled={isBusy}
+              />
+
+              <div className="rounded-xl border border-border-soft bg-lavender/50 px-4 py-2.5 text-xs font-medium text-primary-dark">
+                <strong className="font-bold">{guestInfo.label}:</strong>{" "}
+                {guestInfo.description}
+              </div>
+
+              {errors.guestFrequency && (
+                <p className="text-sm text-destructive">
+                  {errors.guestFrequency.message}
+                </p>
+              )}
+            </div>
+
+            <div className="h-px bg-border-soft" />
+
+            {/* Mức độ giao tiếp (1 - 5) */}
+            <div className="space-y-6">
+              <div>
+                <Label className="text-sm font-semibold">
+                  Mức độ giao tiếp & hướng ngoại
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Mức độ tương tác, trò chuyện bạn mong muốn với bạn cùng
+                  phòng.
+                </p>
+              </div>
+
+              <LevelSelect
+                options={SOCIAL_LEVEL_OPTIONS}
+                selectedLevel={socialLevel}
+                onSelect={(value) =>
+                  setValue("socialLevel", value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                disabled={isBusy}
+              />
+
+              <div className="rounded-xl border border-border-soft bg-pink/40 px-4 py-2.5 text-xs font-medium text-primary-dark">
+                <strong className="font-bold">{socialInfo.label}:</strong>{" "}
+                {socialInfo.description}
+              </div>
+
+              {errors.socialLevel && (
+                <p className="text-sm text-destructive">
+                  {errors.socialLevel.message}
+                </p>
+              )}
+            </div>
+
+            <div className="h-px bg-border-soft" />
+
+            {/* Thói quen sinh hoạt: Hút thuốc, Nấu ăn & Thú cưng */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Hút thuốc */}
+              <SwitchChoiceCard
+                checked={smoking}
+                onCheckedChange={handleToggleSmoking}
+                title="Hút thuốc"
+                checkedDescription="Bạn có thói quen hút thuốc"
+                unCheckedDescription="Bạn không hút thuốc"
+                checkedIcon={Cigarette}
+                unCheckedIcon={CigaretteOff}
+                disabled={isBusy}
+              />
+
+              <SwitchChoiceCard
+                checked={acceptsSmoking}
+                onCheckedChange={() =>
+                  setValue("acceptsSmoking", !acceptsSmoking, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                title="Chấp nhận bạn hút thuốc"
+                checkedDescription="Thoải mái nếu bạn cùng phòng hút thuốc"
+                unCheckedDescription="Mong muốn bạn cùng phòng không hút thuốc"
+                checkedIcon={Cigarette}
+                unCheckedIcon={CigaretteOff}
+                disabled={isBusy}
+              />
+
+              {/* Thói quen nấu ăn */}
+              <SwitchChoiceCard
+                checked={cooks}
+                onCheckedChange={() =>
+                  setValue("cooks", !cooks, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                title="Thường xuyên nấu ăn"
+                checkedDescription="Hay nấu ăn tại phòng, dùng bếp chung"
+                unCheckedDescription="Ít nấu ăn hoặc thường ăn ngoài"
+                checkedIcon={UtensilsCrossed}
+                unCheckedIcon={UtensilsCrossed}
+                disabled={isBusy}
+              />
 
               {/* Thân thiện thú cưng */}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={petFriendly}
+              <SwitchChoiceCard
+                checked={petFriendly}
+                onCheckedChange={handleTogglePetFriendly}
+                title="Thân thiện thú cưng"
+                checkedDescription="Thoải mái sống chung với thú cưng"
+                unCheckedDescription="Ưu tiên phòng không có thú cưng"
+                checkedIcon={PawPrint}
+                unCheckedIcon={PawPrint}
                 disabled={isBusy}
-                onClick={handleTogglePetFriendly}
-                className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all",
-                  petFriendly
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border-soft bg-input/60 hover:border-primary/40"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors",
-                      petFriendly
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-accent-foreground border border-border-soft"
-                    )}
-                  >
-                    <PawPrint className="size-5" />
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-foreground">
-                      Thân thiện thú cưng
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {petFriendly
-                        ? "Thoải mái sống chung với thú cưng"
-                        : "Ưu tiên phòng không có thú cưng"}
-                    </p>
-                  </div>
-                </div>
-
-                <span
-                  className={cn(
-                    "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-                    petFriendly ? "bg-primary" : "bg-border"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "inline-block size-4.5 rounded-full bg-card transition-transform",
-                      petFriendly ? "translate-x-5.5" : "translate-x-1"
-                    )}
-                  />
-                </span>
-              </button>
+              />
             </div>
 
             {/* Loại thú cưng đang nuôi */}
@@ -928,73 +992,74 @@ export default function RoommateProfileForm({
 
       {/* Cột phải: Xem trước & Điều khiển xuất bản */}
       <div className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-        <RoommateProfilePreviewCard control={control} />
-
-        <SectionCard
-          title={isEditMode ? "Cập nhật hồ sơ" : "Xuất bản hồ sơ roommate"}
+        {/* Trạng thái đang tìm roommate */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isFinding}
+          disabled={isBusy}
+          onClick={() =>
+            setValue("isFinding", !isFinding, {
+              shouldValidate: true,
+              shouldDirty: true,
+            })
+          }
+          className={cn(
+            "flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-5 text-left transition-all",
+            isFinding
+              ? "border-success1/40 bg-success/40"
+              : "border-border-soft bg-muted"
+          )}
         >
-          <div className="space-y-4">
-            {/* Trạng thái đang tìm roommate */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isFinding}
-              disabled={isBusy}
-              onClick={() =>
-                setValue("isFinding", !isFinding, {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                })
-              }
+          <div className="flex items-start gap-2.5">
+            <span
               className={cn(
-                "flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all",
+                "flex size-10 shrink-0 items-center justify-center rounded-full",
                 isFinding
-                  ? "border-primary/40 bg-success/60"
-                  : "border-border-soft bg-muted/70"
+                  ? "bg-success text-success-foreground"
+                  : "bg-card text-muted-foreground"
               )}
             >
-              <div className="flex items-start gap-2.5">
-                <span
-                  className={cn(
-                    "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg",
-                    isFinding
-                      ? "bg-success text-success-foreground"
-                      : "bg-card text-muted-foreground"
-                  )}
-                >
-                  {isFinding ? (
-                    <Eye className="size-4" />
-                  ) : (
-                    <EyeOff className="size-4" />
-                  )}
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-foreground">
-                    {isFinding ? "Đang tìm roommate" : "Tạm ẩn hồ sơ"}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {isFinding
-                      ? "Hiển thị công khai để ghép đôi"
-                      : "Chỉ mình bạn thấy hồ sơ này"}
-                  </p>
-                </div>
-              </div>
+              {isFinding ? (
+                <Eye className="size-5" />
+              ) : (
+                <EyeOff className="size-5" />
+              )}
+            </span>
+            <div>
+              <p className="text-sm font-bold text-foreground">
+                {isFinding ? "Đang tìm roommate" : "Tạm ẩn hồ sơ"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {isFinding
+                  ? "Hiển thị công khai để ghép đôi"
+                  : "Chỉ mình bạn thấy hồ sơ này"}
+              </p>
+            </div>
+          </div>
 
-              <span
-                className={cn(
-                  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-                  isFinding ? "bg-success1" : "bg-border"
-                )}
-              >
-                <span
-                  className={cn(
-                    "inline-block size-4.5 rounded-full bg-card transition-transform",
-                    isFinding ? "translate-x-5.5" : "translate-x-1"
-                  )}
-                />
-              </span>
-            </button>
+          <span
+            className={cn(
+              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+              isFinding ? "bg-success1" : "bg-border"
+            )}
+          >
+            <span
+              className={cn(
+                "inline-block size-4.5 rounded-full bg-card transition-transform",
+                isFinding ? "translate-x-5.5" : "translate-x-1"
+              )}
+            />
+          </span>
+        </button>
 
+        {/* Mức độ hoàn thiện hồ sơ */}
+        <ProfileCompletionPercent completionPercent={completionPercent} />
+
+        <RoommateProfilePreviewCard control={control} />
+
+        <SectionCard title="Lưu hồ sơ">
+          <div className="space-y-4">
             <div className="flex items-start gap-2.5 rounded-xl bg-secondary/50 p-3 text-xs leading-5 text-accent-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" />
               <span>

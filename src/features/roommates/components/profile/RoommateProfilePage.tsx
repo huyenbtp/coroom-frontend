@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import dayjs from "dayjs";
 import {
   AlertCircle,
   RefreshCw,
   ShieldAlert,
-  Sparkles,
-  UserCheck,
 } from "lucide-react";
 
 import AlertDialog from "@/components/shared/AlertDialog";
@@ -20,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { ApiError } from "@/lib/api/api-error";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 
 import {
@@ -45,27 +42,6 @@ type SuccessDialogState = {
   title: string;
   description: string;
 };
-
-function computeProfileCompletion(values: Partial<RoommateProfileFormValues>) {
-  let score = 0;
-  if (values.provinceName?.trim()) score += 15;
-  if (values.wardName?.trim()) score += 15;
-  if (
-    typeof values.budgetMin === "number" &&
-    Number.isFinite(values.budgetMin) &&
-    typeof values.budgetMax === "number" &&
-    Number.isFinite(values.budgetMax) &&
-    values.budgetMax >= values.budgetMin
-  ) {
-    score += 20;
-  }
-  if (values.gender) score += 10;
-  if (values.sleepSchedule) score += 10;
-  if (typeof values.cleanlinessLevel === "number") score += 10;
-  if (values.moveInDate?.trim()) score += 10;
-  if (values.bio?.trim()) score += 10;
-  return Math.min(100, score);
-}
 
 export default function RoommateProfilePage() {
 
@@ -116,8 +92,6 @@ export default function RoommateProfilePage() {
     }
   }, [existingProfile, form]);
 
-  const watchedValues = useWatch({ control: form.control });
-  const completionPercent = computeProfileCompletion(watchedValues);
 
   const handleSubmit = (values: RoommateProfileFormValues) => {
     form.clearErrors("root");
@@ -284,89 +258,18 @@ export default function RoommateProfilePage() {
   }
 
   const updatedAtLabel = existingProfile?.updatedAt
-    ? dayjs(existingProfile.updatedAt).format("DD/MM/YYYY HH:mm")
+    ? dayjs(existingProfile.updatedAt).format("DD/MM/YYYY - HH:mm")
     : null;
 
-  const isFindingNow = watchedValues.isFinding ?? true;
-
   return (
-    <div className="mt-2 mb-12 space-y-6">
+    <div className="pb-10 space-y-6">
       {/* Header Hero Banner */}
       <div className="space-y-3">
         <BackButton />
 
-        <div className="relative overflow-hidden rounded-2xl border border-border-soft bg-card p-6 shadow sm:p-7">
-          {/* Decorative pastel blurs using globals.css tokens */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-12 right-16 size-44 rounded-full bg-lavender/80 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-8 -bottom-14 size-44 rounded-full bg-mint blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/3 size-32 -translate-y-1/2 rounded-full bg-sky/40 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-10 size-28 -translate-y-1/2 rounded-full bg-sky/60 blur-2xl"
-          />
-
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-2.5">
-              {mode === "edit" && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
-                    isFindingNow
-                      ? "bg-success text-success-foreground"
-                      : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "size-2 rounded-full",
-                      isFindingNow ? "bg-success1" : "bg-muted-foreground"
-                    )}
-                  />
-                  {isFindingNow
-                    ? "Hồ sơ đang bật tìm kiếm"
-                    : "Hồ sơ đang tạm ẩn"}
-                </span>
-              )}
-
-              <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Hồ sơ tìm roommate của bạn
-              </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-accent-foreground sm:text-sm">
-                {mode === "edit"
-                  ? "Cập nhật ngân sách, khu vực và thói quen sinh hoạt bất cứ lúc nào để luôn kết nối với những người bạn cùng phòng hợp vibe nhất."
-                  : "Chia sẻ ngân sách, khu vực mong muốn và thói quen sinh hoạt của bạn để Coroom gợi ý roommate phù hợp nhanh chóng hơn."}
-              </p>
-            </div>
-
-            {/* Mức độ hoàn thiện hồ sơ */}
-            <div className="w-full shrink-0 rounded-xl border bg-card p-4 backdrop-blur-xs lg:w-72">
-              <div className="mb-2 flex items-center justify-between gap-2 text-sm font-bold">
-                <span className="text-foreground">Độ hoàn thiện hồ sơ</span>
-                <span className="text-primary">{completionPercent}%</span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-accent">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-300"
-                  style={{ width: `${completionPercent}%` }}
-                />
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {completionPercent === 100
-                  ? "Tuyệt vời! Hồ sơ của bạn đã đầy đủ thông tin."
-                  : "Bổ sung thêm ngày chuyển vào và giới thiệu để nổi bật hơn."}
-              </p>
-            </div>
-          </div>
-        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Hồ sơ lối sống của bạn
+        </h1>
       </div>
 
       {/* Form & Preview */}
