@@ -12,7 +12,7 @@ export default function AdminLayout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen overflow-auto scrollbar-gutter-stable">
+    <div className="h-screen overflow-auto scrollbar-gutter-stable">
       <AdminHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
       <div className="flex items-start gap-3 sm:gap-5 px-4 pt-6 pb-10 sm:px-8">
