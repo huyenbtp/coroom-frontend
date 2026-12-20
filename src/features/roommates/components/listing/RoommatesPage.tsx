@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowDownWideNarrow,
-  CalendarClock,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -43,7 +42,6 @@ import {
   formatBudgetRange,
   getGenderLabel,
   getGenderPreferenceLabel,
-  getSleepScheduleLabel,
 } from "../../roommateProfile.constants";
 import NoProfilePrompt from "./NoProfilePrompt";
 import RoommateDetailDialog from "./RoommateDetailDialog";
@@ -296,21 +294,11 @@ export default function RoommatesPage() {
   const rangeEnd = Math.min(page * PAGE_SIZE, total);
 
   return (
-    <div className="mt-2 mb-14 space-y-6">
+    <div className="pb-14 space-y-6">
       {/* Header Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-border-soft bg-card p-6 shadow sm:p-7">
-        {/* Decorative pastel blurs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-12 right-16 size-48 rounded-full bg-lavender/75 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -bottom-14 size-44 rounded-full bg-mint/80 blur-2xl"
-        />
-
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2.5">
+      <section className="hero-art rounded-xl p-5 sm:p-6">
+        <div className="flex flex-col gap-3 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="bg-card/90 p-5 rounded-lg space-y-2.5">
             {/* Status pill */}
             <div className="flex flex-wrap items-center gap-2">
               {hasProfile ? (
@@ -343,7 +331,7 @@ export default function RoommatesPage() {
               Tìm roommate <span className="text-primary">hợp vibe</span> với bạn
             </h1>
 
-            <p className="max-w-2xl text-xs leading-relaxed text-accent-foreground sm:text-sm">
+            <p className="max-w-3xl text-xs leading-relaxed text-accent-foreground sm:text-sm">
               {hasProfile
                 ? "Danh sách bạn cùng phòng đề xuất được xếp hạng từ điểm tương hợp cao nhất dựa trên khu vực, ngân sách và lối sống trong hồ sơ của bạn."
                 : "Hoàn thiện hồ sơ roommate của bạn để hệ thống tự động tính điểm tương hợp và gợi ý những người bạn cùng phòng phù hợp nhất."}
@@ -351,11 +339,11 @@ export default function RoommatesPage() {
           </div>
 
           {/* CTA buttons navigating to connections history & user's own roommate profile */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          <div className="flex shrink-0 flex-col items-strech gap-2">
             <Button
               asChild
               variant="outline"
-              className="h-11 rounded-xl px-4 font-semibold"
+              className="h-11 px-5 font-semibold"
             >
               <Link href="/connections">
                 <History className="size-4" />
@@ -376,26 +364,22 @@ export default function RoommatesPage() {
 
         {/* User's current matching criteria summary strip */}
         {myProfile && (
-          <div className="relative mt-5 flex flex-wrap items-center gap-2 border-t border-border-soft pt-4 text-xs">
-            <span className="font-bold text-muted-foreground">
+          <div className="relative mt-3 sm:mt-5 flex flex-wrap items-center gap-2 border-t border-border-soft pt-2 sm:pt-4 text-xs">
+            <span className="font-bold">
               Tiêu chí của bạn:
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-input/75 px-3 py-1 font-semibold text-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-card px-3 py-1 font-semibold text-foreground">
               <MapPin className="size-3.5 text-primary" />
               {myProfile.wardName}, {myProfile.provinceName}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-input/75 px-3 py-1 font-semibold text-primary-dark">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-card px-3 py-1 font-semibold text-primary-dark">
               <Wallet className="size-3.5 text-primary" />
               {formatBudgetRange(myProfile.budgetMin, myProfile.budgetMax)}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-input/75 px-3 py-1 font-medium text-accent-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-card px-3 py-1 font-medium text-accent-foreground">
               <Users className="size-3.5 text-primary" />
               {getGenderLabel(myProfile.gender)} · Tìm:{" "}
               {getGenderPreferenceLabel(myProfile.genderPreference)}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-input/75 px-3 py-1 font-medium text-accent-foreground">
-              <CalendarClock className="size-3.5 text-primary" />
-              {getSleepScheduleLabel(myProfile.sleepSchedule)}
             </span>
           </div>
         )}
@@ -463,7 +447,7 @@ export default function RoommatesPage() {
       {isFindingActive && (
         <>
           {/* Filter & Control Bar */}
-          <section className="rounded-2xl border border-border-soft bg-card p-4 shadow">
+          <section className="rounded-2xl border border-border-soft bg-card p-5 shadow-xs">
             <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
               {/* Minimum matching score filter pills */}
               <div className="flex flex-wrap items-center gap-2">

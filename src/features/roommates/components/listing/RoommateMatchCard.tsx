@@ -20,7 +20,6 @@ import { cn, getNameInitials } from "@/lib/utils";
 
 import { type RankedMatchItem } from "../../roommates.types";
 import {
-  MATCH_HIGHLIGHT_META,
   formatBudgetRange,
   formatVietnameseDate,
   getAvatarToneClass,
@@ -66,7 +65,7 @@ export default function RoommateMatchCard({
     : null;
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border-soft bg-card py-0 shadow transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40">
+    <Card className="group rounded-lg py-0 hover:ring-3 transition-all">
       {/* Header band with rank, identity & score ring */}
       <div className="relative overflow-hidden border-b border-border-soft bg-muted/45 px-5 pt-4 pb-4">
         <div
