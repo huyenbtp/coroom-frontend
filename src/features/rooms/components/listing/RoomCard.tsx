@@ -125,6 +125,7 @@ export default function RoomCard({
           <h3 className="line-clamp-2 text-base font-semibold">
             {data.title}
           </h3>
+
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm sm:text-base">
               {data.price.toLocaleString("vi-VN")}đ
@@ -137,8 +138,13 @@ export default function RoomCard({
               {data.area} m²
             </span>
           </div>
-          <p className="mt-2 mb-4 flex items-center gap-1.5 text-muted-foreground">
+
+          <p className="mt-2 flex items-center gap-1.5 text-muted-foreground">
             <MapPin size={14} /> {data.district}, {data.city}
+          </p>
+
+          <p className="mt-2 mb-4 line-clamp-2 text-muted-foreground">
+            {data.description}
           </p>
 
           <div className="mt-auto flex flex-wrap gap-2 items-center justify-between">

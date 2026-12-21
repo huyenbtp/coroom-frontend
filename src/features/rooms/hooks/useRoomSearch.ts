@@ -17,6 +17,12 @@ const toNumber = (value: string | null): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+const toBoolean = (value: string | null): boolean | undefined => {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return undefined;
+};
+
 const toText = (value: string | null): string | undefined => {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
@@ -31,6 +37,14 @@ const toEnum = <T extends string>(
     : undefined;
 
 export function parseRoomQuery(params: URLSearchParams): RoomQuery {
+  const rawAmenities = params.get("amenityIds");
+  const amenityIds = rawAmenities
+    ? rawAmenities
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean)
+    : undefined;
+
   return {
     q: toText(params.get("q")),
     type: toEnum(params.get("type"), Object.values(RoomType)),
@@ -40,6 +54,10 @@ export function parseRoomQuery(params: URLSearchParams): RoomQuery {
     maxPrice: toNumber(params.get("maxPrice")),
     minArea: toNumber(params.get("minArea")),
     maxArea: toNumber(params.get("maxArea")),
+    occupants: toNumber(params.get("occupants")),
+    allowSmoking: toBoolean(params.get("allowSmoking")),
+    allowPets: toBoolean(params.get("allowPets")),
+    amenityIds: amenityIds && amenityIds.length > 0 ? amenityIds : undefined,
     approvalStatus: toEnum(
       params.get("approvalStatus"),
       Object.values(RoomApprovalStatus),

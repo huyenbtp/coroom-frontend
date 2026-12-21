@@ -152,7 +152,7 @@ export default function MyPostCard({
           </p>
 
           <div className="-mx-2 mt-5 flex gap-1">
-            <Link href={`/my-posts/${data.publicId}`} className="flex-1">
+            <Link href={`/my-posts/${data.publicId}/edit`} className="flex-1">
               <Button
                 variant="secondary"
                 className="h-auto w-full p-3 rounded-md"
@@ -160,7 +160,7 @@ export default function MyPostCard({
                 Chỉnh sửa
               </Button>
             </Link>
-            <Link href={`/my-posts/${data.publicId}/edit`} className="flex-1">
+            <Link href={`/my-posts/${data.publicId}`} className="flex-1">
               <Button
                 variant="secondary"
                 className="h-auto w-full p-3 rounded-md"

@@ -65,9 +65,9 @@ export interface PaginatedAdminUsers {
 import type {
   PaginationMeta,
   RoomApprovalStatus,
+  RoomFilterValues,
   RoomImage,
   RoomModerationLog,
-  RoomSortBy,
   RoomStatus,
   RoomType,
   Amenity,
@@ -112,21 +112,7 @@ export interface PaginatedAdminRooms {
   meta: PaginationMeta;
 }
 
-export interface AdminRoomFilterValues {
-  type?: RoomType;
-  approvalStatus?: RoomApprovalStatus;
-  city?: string;
-  district?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  minArea?: number;
-  maxArea?: number;
-  occupants?: number;
-  allowSmoking?: boolean;
-  allowPets?: boolean;
-  amenityIds?: string[];
-  sort?: RoomSortBy;
-}
+export type AdminRoomFilterValues = RoomFilterValues;
 
 export interface AdminRoomQuery extends AdminRoomFilterValues {
   q?: string;

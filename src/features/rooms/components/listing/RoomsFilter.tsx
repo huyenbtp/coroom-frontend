@@ -44,28 +44,35 @@ export default function RoomsFilter() {
   const type = searchParams.get("type") || "";
   const city = searchParams.get("city") || "";
   const district = searchParams.get("district") || "";
-  const minPrice = Number(searchParams.get("minPrice"));
-  const maxPrice = Number(searchParams.get("maxPrice"));
-  const minArea = Number(searchParams.get("minArea"));
-  const maxArea = Number(searchParams.get("maxArea"));
+  const parseOptionalNum = (raw: string | null) => {
+    if (raw === null || raw.trim() === "") return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  };
 
-  const matchedPriceOption = PRICE_OPTIONS.find((opt) => {
-    const optFromStr = opt.min !== null ? opt.min : null;
-    const optToStr = opt.max !== null ? opt.max : null;
-    return optFromStr === minPrice && optToStr === maxPrice;
-  });
+  const minPrice = parseOptionalNum(searchParams.get("minPrice"));
+  const maxPrice = parseOptionalNum(searchParams.get("maxPrice"));
+  const minArea = parseOptionalNum(searchParams.get("minArea"));
+  const maxArea = parseOptionalNum(searchParams.get("maxArea"));
+
+  const matchedPriceOption =
+    minPrice !== null || maxPrice !== null
+      ? PRICE_OPTIONS.find(
+          (opt) => opt.min === minPrice && opt.max === maxPrice,
+        )
+      : undefined;
 
   const selectedPriceValue = matchedPriceOption
     ? matchedPriceOption.value : "";
 
-  const matchedAreaOption = AREA_OPTIONS.find((opt) => {
-    const optFromStr = opt.min !== null ? opt.min : null;
-    const optToStr = opt.max !== null ? opt.max : null;
-    return optFromStr === minArea && optToStr === maxArea;
-  });
+  const matchedAreaOption =
+    minArea !== null || maxArea !== null
+      ? AREA_OPTIONS.find((opt) => opt.min === minArea && opt.max === maxArea)
+      : undefined;
 
   const selectedAreaValue = matchedAreaOption
-    ? matchedAreaOption.value : "";
+    ? matchedAreaOption.value
+    : "";
 
   const handleTypeChange = (value: string | null) => {
     const newQuery = updateQueryParams(searchParams, {

@@ -38,9 +38,10 @@ import {
   useAdminUsers,
 } from "@/features/admin/hooks/useAdminRooms";
 import {
-  AdminRoomsFilterDialog,
+  RoomsFilterDialog,
   ROOM_SORT_OPTIONS,
-} from "../shared/AdminRoomsFilterDialog";
+  countRoomFilterValues,
+} from "@/features/rooms/components/shared/RoomsFilterDialog";
 import { AdminRoomsTable } from "./AdminRoomsTable";
 import { POST_STATUS_OPTIONS } from "@/features/rooms/components/listing/MyPostsFilter";
 import { getApprovalStatusLabel, getPostStatusLabel } from "@/features/rooms/components/listing/MyPostCard";
@@ -104,22 +105,6 @@ function parseAdminRoomQuery(params: URLSearchParams): AdminRoomQuery {
     limit:
       rawLimit && rawLimit >= 1 ? Math.min(Math.floor(rawLimit), 20) : 10,
   };
-}
-
-function countRoomDialogFilters(values: AdminRoomFilterValues): number {
-  let count = 0;
-  if (values.approvalStatus) count++;
-  if (values.type) count++;
-  if (values.city) count++;
-  if (values.district) count++;
-  if (values.minPrice !== undefined || values.maxPrice !== undefined) count++;
-  if (values.minArea !== undefined || values.maxArea !== undefined) count++;
-  if (values.occupants !== undefined) count++;
-  if (values.allowSmoking !== undefined) count++;
-  if (values.allowPets !== undefined) count++;
-  if (values.amenityIds && values.amenityIds.length > 0) count++;
-  if (values.sort && values.sort !== RoomSortBy.RELEVANCE) count++;
-  return count;
 }
 
 export function AdminRoomsPage() {
@@ -237,7 +222,11 @@ export function AdminRoomsPage() {
   );
 
   const activeDialogFilterCount = useMemo(
-    () => countRoomDialogFilters(dialogFilterValues),
+    () =>
+      countRoomFilterValues(dialogFilterValues, {
+        includeApprovalStatus: true,
+        includeSort: true,
+      }),
     [dialogFilterValues],
   );
 
@@ -649,11 +638,13 @@ export function AdminRoomsPage() {
       </div>
 
       {/* Room Filter Dialog */}
-      <AdminRoomsFilterDialog
+      <RoomsFilterDialog
         open={filterDialogOpen}
         onOpenChange={setFilterDialogOpen}
         values={dialogFilterValues}
         onApply={handleApplyDialogFilters}
+        showApprovalStatus
+        showSort
       />
     </div>
   );

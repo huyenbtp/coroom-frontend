@@ -47,6 +47,7 @@ export interface Room {
   id: string;
   publicId: string;
   title: string;
+  description?: string;
   type?: RoomType;
   price: number;
   area?: number;
@@ -96,20 +97,27 @@ export type PaginatedMyPosts = {
   meta: PaginationMeta;
 };
 
-export type RoomQuery = {
-  q?: string;
+export interface RoomFilterValues {
   type?: RoomType;
+  approvalStatus?: RoomApprovalStatus;
   city?: string;
   district?: string;
   minPrice?: number;
   maxPrice?: number;
   minArea?: number;
   maxArea?: number;
-  approvalStatus?: RoomApprovalStatus;
+  occupants?: number;
+  allowSmoking?: boolean;
+  allowPets?: boolean;
+  amenityIds?: string[];
+  sort?: RoomSortBy;
+}
+
+export type RoomQuery = RoomFilterValues & {
+  q?: string;
   status?: RoomStatus;
   page?: number;
   limit?: number;
-  sort?: RoomSortBy;
 };
 
 export interface RoomModerationLog {
