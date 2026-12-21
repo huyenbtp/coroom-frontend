@@ -1,7 +1,10 @@
+"use client";
+
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useToggleSaveRoom } from "@/features/rooms/hooks/useSavedRooms";
 import { Room } from "@/features/rooms/rooms.types";
 import { formatPrice } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
@@ -13,22 +16,45 @@ import { useRouter } from "next/navigation";
 interface RoomCardProps {
   data: Room;
   size?: "sm" | "md" | "lg";
+  onSaveToggled?: (nextSaved: boolean) => void;
 }
 
 export default function RoomCard({
   data,
-  size = "md"
+  size = "md",
+  onSaveToggled,
 }: RoomCardProps) {
   const { isAuthenticated } = useAuthStore();
   const router = useRouter();
+  const { mutate: toggleSaveRoom, isPending: isTogglingSave } =
+    useToggleSaveRoom();
+
+  const isSaved = Boolean(data.isSaved);
 
   const handleSave = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
 
     if (!isAuthenticated) {
-      router.push("/login");
+      const target =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : "/rooms";
+      router.push(`/login-required?redirect=${encodeURIComponent(target)}`);
+      return;
     }
-    //TODO: logic lưu phòng
+
+    if (isTogglingSave) return;
+
+    const nextSaved = !isSaved;
+
+    toggleSaveRoom(
+      { roomId: data.id, isSaved },
+      {
+        onSuccess: () => {
+          onSaveToggled?.(nextSaved);
+        },
+      },
+    );
   };
 
   if (size === "sm") return (
@@ -70,14 +96,17 @@ export default function RoomCard({
     >
       <CardContent className="relative p-0">
         <Button
+          type="button"
           variant="ghost"
+          disabled={isTogglingSave}
           onClick={handleSave}
+          aria-label={isSaved ? "Bỏ lưu phòng" : "Lưu phòng"}
           className="absolute top-2 right-2 z-10 rounded-full h-10 w-10"
         >
           <Heart
             className={cn(
               "size-7 fill-foreground/80 stroke-background",
-              data.isSaved && "fill-destructive text-destructive"
+              isSaved && "fill-destructive text-destructive"
             )}
           />
         </Button>
@@ -165,14 +194,19 @@ export default function RoomCard({
               </div>
             </div>
 
-            <Button variant="outline" onClick={handleSave}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isTogglingSave}
+              onClick={handleSave}
+            >
               <Heart
                 className={cn(
                   "size-5",
-                  data.isSaved && "fill-destructive text-destructive"
+                  isSaved && "fill-destructive text-destructive"
                 )}
               />
-              Lưu
+              {isSaved ? "Đã lưu" : "Lưu"}
             </Button>
           </div>
         </div>

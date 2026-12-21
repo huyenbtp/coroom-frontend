@@ -21,6 +21,7 @@ interface RoomContactCardProps {
   room: RoomDetail;
   isOwner: boolean;
   isSaved: boolean;
+  isSaving?: boolean;
   copied: boolean;
   onToggleSave: () => void;
   onShare: () => void;
@@ -30,6 +31,7 @@ export default function RoomContactCard({
   room,
   isOwner,
   isSaved,
+  isSaving = false,
   copied,
   onToggleSave,
   onShare,
@@ -107,6 +109,7 @@ export default function RoomContactCard({
             <Button
               type="button"
               variant="outline"
+              disabled={isSaving}
               onClick={onToggleSave}
               className={cn(
                 "h-10 gap-2 rounded-xl font-semibold",

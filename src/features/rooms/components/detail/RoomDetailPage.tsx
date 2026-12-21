@@ -27,6 +27,8 @@ import {
 } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { useRoom, useRooms } from "../../hooks/useRooms";
+import { useToggleSaveRoom } from "../../hooks/useSavedRooms";
+import { useRecordRoomView } from "../../hooks/useViewHistory";
 import RoomCard from "../listing/RoomCard";
 import RoomAmenities from "./RoomAmenities";
 import RoomContactCard from "./RoomContactCard";
@@ -78,11 +80,20 @@ export default function RoomDetailPage() {
       .slice(0, 4);
   }, [relatedRoomsData, room]);
 
-  const [savedOverrides, setSavedOverrides] = useState<Record<string, boolean>>(
-    {},
-  );
   const [copiedKey, setCopiedKey] = useState<"url" | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recordedRoomIdRef = useRef<string | null>(null);
+
+  const { mutate: toggleSaveRoom, isPending: isTogglingSave } =
+    useToggleSaveRoom();
+  const { mutate: recordRoomView } = useRecordRoomView();
+
+  useEffect(() => {
+    if (!isAuthenticated || !room?.id) return;
+    if (recordedRoomIdRef.current === room.id) return;
+    recordedRoomIdRef.current = room.id;
+    recordRoomView(room.id);
+  }, [isAuthenticated, room?.id, recordRoomView]);
 
   useEffect(() => {
     return () => {
@@ -118,10 +129,9 @@ export default function RoomDetailPage() {
       redirectToLoginRequired();
       return;
     }
-    if (!room) return;
-    // TODO: Tích hợp API lưu / bỏ lưu phòng khi backend hỗ trợ
-    const current = savedOverrides[room.id] ?? Boolean(room.isSaved);
-    setSavedOverrides((prev) => ({ ...prev, [room.id]: !current }));
+    if (!room || isTogglingSave) return;
+
+    toggleSaveRoom({ roomId: room.id, isSaved: Boolean(room.isSaved) });
   };
 
   if (isLoading) {
@@ -187,7 +197,7 @@ export default function RoomDetailPage() {
     );
   }
 
-  const isSaved = savedOverrides[room.id] ?? Boolean(room.isSaved);
+  const isSaved = Boolean(room.isSaved);
   const isOwner = Boolean(
     isAuthenticated && user?.id && room.landlordId && user.id === room.landlordId,
   );
@@ -301,6 +311,7 @@ export default function RoomDetailPage() {
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={isTogglingSave}
                 onClick={handleToggleSave}
                 className={cn(
                   "h-9 gap-1.5 rounded-xl px-3.5 font-semibold",
@@ -357,6 +368,7 @@ export default function RoomDetailPage() {
             room={room}
             isOwner={isOwner}
             isSaved={isSaved}
+            isSaving={isTogglingSave}
             copied={copiedKey === "url"}
             onToggleSave={handleToggleSave}
             onShare={handleShare}
