@@ -17,11 +17,15 @@ export const roomKeys = {
     [...roomKeys.details(), "mine", publicId] as const,
 };
 
-export function useRooms(params?: RoomQuery) {
+export function useRooms(
+  params?: RoomQuery,
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: roomKeys.list(params),
     queryFn: () => roomApi.list(params),
     placeholderData: keepPreviousData, // giữ dữ liệu cũ khi đổi trang
+    enabled: options?.enabled ?? true,
   });
 }
 

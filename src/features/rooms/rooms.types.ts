@@ -132,6 +132,9 @@ export interface RoomModerationLog {
 export interface RoomDetail {
   id: string;
   publicId: string;
+  landlordId?: string;
+  posterNameSnapshot?: string;
+  posterAvatarSnapshot?: string | null;
   title: string;
   type: RoomType;
   description: string;
@@ -139,7 +142,7 @@ export interface RoomDetail {
   area: number;
   address: string;
   ward?: string;
-  district: string;
+  district?: string | null;
   city: string;
   latitude?: number;
   longitude?: number;
@@ -155,6 +158,7 @@ export interface RoomDetail {
   status: RoomStatus;
   isRented?: boolean;
   createdAt: string;
+  updatedAt?: string;
 
   isSaved?: boolean;
 }

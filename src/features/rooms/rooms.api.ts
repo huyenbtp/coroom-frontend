@@ -6,6 +6,7 @@ import type {
   PaginatedMyPosts,
   PaginatedRooms,
   Room,
+  RoomDetail,
   RoomQuery,
   UpdateRoomInput,
   UpdateRoomRentedInput,
@@ -56,7 +57,7 @@ const roomApi = {
 
   // Public: chi tiết phòng theo publicId
   getPublicRoomDetail: (publicId: string) =>
-    axios.get<MyPostDetail, MyPostDetail>(`/rooms/${publicId}`),
+    axios.get<RoomDetail, RoomDetail>(`/rooms/${publicId}`),
 
   // Landlord only: chi tiết tin đăng của bản thân theo publicId
   getMyPostDetail: (publicId: string) =>

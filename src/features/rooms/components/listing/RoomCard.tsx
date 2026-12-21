@@ -3,6 +3,7 @@ import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Room } from "@/features/rooms/rooms.types";
+import { formatPrice } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "cn";
 import dayjs from "dayjs";
@@ -48,7 +49,7 @@ export default function RoomCard({
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm sm:text-base">
-              {data.price.toLocaleString("vi-VN")}đ
+              {formatPrice(data.price)}đ
               <span className="font-medium text-muted-foreground text-xs sm:text-sm">
                 /tháng
               </span>
@@ -91,7 +92,7 @@ export default function RoomCard({
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm">
-              {data.price.toLocaleString("vi-VN")}đ
+              {formatPrice(data.price)}đ
               <span className="font-medium text-muted-foreground text-xs">
                 /tháng
               </span>
@@ -128,7 +129,7 @@ export default function RoomCard({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <strong className="text-success1 text-sm sm:text-base">
-              {data.price.toLocaleString("vi-VN")}đ
+              {formatPrice(data.price)}đ
               <span className="font-medium text-muted-foreground text-xs sm:text-sm">
                 /tháng
               </span>

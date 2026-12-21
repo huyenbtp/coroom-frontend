@@ -1,8 +1,8 @@
 export default function RoommatesPageSkeleton() {
   return (
-    <div className="mt-2 mb-12 space-y-6">
+    <div className="pb-14 space-y-6">
       {/* Header banner skeleton */}
-      <div className="h-44 animate-pulse rounded-2xl border border-border-soft bg-muted/70" />
+      <div className="h-69 animate-pulse rounded-2xl border border-border-soft bg-muted/70" />
 
       {/* Filter bar skeleton */}
       <div className="h-16 animate-pulse rounded-2xl border border-border-soft bg-muted/60" />
